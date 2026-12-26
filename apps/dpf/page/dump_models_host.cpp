@@ -46,7 +46,7 @@ static unsigned page_of(const char* scene) {
 }
 
 static dpf::Faults example() {
-    static const uint32_t codes[] = {0x24570009, 0x245B0008, 0x245E0008, 0x24650008};
+    static const uint32_t codes[] = {0x14001009, 0x14010108, 0x12030808, 0x11A00208};
     dpf::Faults faults;
     faults.stamp_ms = 2000;
     faults.count = 4;

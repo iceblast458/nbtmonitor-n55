@@ -11,17 +11,19 @@
 using namespace dpf_page;
 
 static dpf::Faults list(unsigned count, uint64_t stamp) {
+    static const unsigned long codes[] = {0x140010, 0x140101, 0x120308, 0x120208, 0x11A002, 0x130108, 0x1C0102};
     dpf::Faults faults;
     faults.stamp_ms = stamp;
     faults.count = count;
-    for (unsigned i = 0; i < count && i < dpf::max_faults; ++i) faults.code[i] = (0x245700u + i) << 8 | (i ? 8 : 9);
+    for (unsigned i = 0; i < count && i < dpf::max_faults; ++i)
+        faults.code[i] = (codes[i % (sizeof codes / sizeof *codes)] << 8) | (i ? 8 : 9);
     return faults;
 }
 
 static void table() {
     Texts texts;
     texts.compose(faults_page, list(2, 100), 0);
-    assert(!strcmp(texts.at(entry_texts - entry_texts), "245700   DPF heavily loaded, high back pressure"));
+    assert(!strcmp(texts.at(entry_texts - entry_texts), "140010   Misfire, multiple cylinders: detected"));
     assert(!strcmp(texts.at(state_texts - entry_texts), "Active"));
     assert(!strcmp(texts.at(state_texts + 1 - entry_texts), "Stored"));
     assert(!texts.at(entry_texts + 2 - entry_texts)[0] && strstr(texts.at(count_text - entry_texts), "2 fault codes"));
@@ -29,11 +31,14 @@ static void table() {
     assert(!strcmp(texts.at(count_text - entry_texts), "No fault codes in the engine control unit"));
     // seven codes: the button again shows the last two, and then the first five
     texts.compose(faults_page, list(7, 100), 1);
-    assert(!strncmp(texts.at(entry_texts - entry_texts), "245705   ", 9));
+    assert(!strcmp(texts.at(entry_texts - entry_texts), "130108   VANOS intake: position not reached"));
     assert(!texts.at(entry_texts + 2 - entry_texts)[0]);
     assert(strstr(texts.at(count_text - entry_texts), "page 2 of 2"));
     texts.compose(faults_page, list(7, 100), 2);
-    assert(!strncmp(texts.at(entry_texts - entry_texts), "245700   ", 9));
+    assert(!strncmp(texts.at(entry_texts - entry_texts), "140010   ", 9));
+    assert(sizeof fault_names / sizeof *fault_names == 1378);
+    assert(!strcmp(fault_name(0x021209), "DME, coding: write error"));
+    assert(!strcmp(fault_name(0x128B01), "Pre-cat lambda sensor: false air"));
     assert(!strcmp(fault_name(0x999999), "No short text for this code"));
 }
 
