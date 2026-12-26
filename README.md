@@ -7,10 +7,12 @@ unit. Not for NBT Evo, CIC or EntryNav.
 The pages live on the factory screen under **MENU → Vehicle information → NBTmonitor**. No tablet and no OBD dongle is
 left in the car.
 
-> **Status:** the host tests and source-rule checks pass, and the QNX reader, page library and Windows installer were
-> built on 26 December 2026. The page library was linked against link-only stubs carrying the exact framework symbols
-> of the upstream v1.0 release because the real head-unit libraries are not on this PC. **This N55 build has not been
-> run on QNX or on a car**; read [What is not verified](apps/dpf/README.md#what-is-not-verified) before using it.
+> **Status:** the C++ and panel host tests and the source-rule checks pass, and the QNX reader, page library and
+> Windows installer were built on 26 December 2026. The installer unit suite passes 14 of 16 checks under MSYS2; the
+> other two expect POSIX execute bits and symlink creation, which this Windows session does not provide. The page
+> library was linked against link-only stubs carrying the exact framework symbols of the upstream v1.0 release because
+> the real head-unit libraries are not on this PC. **This N55 build has not been run on QNX or on a car**; read
+> [What is not verified](apps/dpf/README.md#what-is-not-verified) before using it.
 
 ![Injection page](docs/images/screens/injection.png)
 
@@ -131,7 +133,10 @@ python tools/check/check_rules.py
 npm test
 ```
 
-The host suite compiles the page and reader tests on the PC. It does not replace a test on a car or on QNX.
+The host suite compiles the page and reader tests on the PC; the Python panel test is run separately in `apps/dpf/panel`.
+It does not replace a test on a car or on QNX. On this Windows PC the installer's `npm test` passed 14 of its 16
+checks under MSYS2: two fail on Windows-only behaviour (mode bits read as 0666 instead of 0755, and creating a test
+symlink without the required privilege), not in the installer logic.
 
 ## Credits and license
 
