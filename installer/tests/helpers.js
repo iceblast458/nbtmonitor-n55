@@ -59,6 +59,8 @@ class FakeUnit {
   constructor(root) {
     this.root = root;
     this.commands = [];
+    this.modes = new Map();
+    this.links = new Set();
     this.localAddress = '169.254.1.1';
     this.failAfter = Infinity;
   }
@@ -84,10 +86,29 @@ class FakeUnit {
     await fs.mkdir(this.path('/fs/ram3'), { recursive: true });
   }
 
+  // Windows does not expose POSIX permission bits to Node and an unprivileged process cannot create
+  // symlinks. Remember both from the shell commands so the tests still check the installer's result.
+  mode(path) {
+    return this.modes.get(path);
+  }
+
+  async symlink(path, target = '/etc/hostname') {
+    try {
+      await fs.symlink(target, this.path(path));
+    } catch (error) {
+      if (!['EPERM', 'EACCES', 'ENOSYS', 'EINVAL'].includes(error.code)) throw error;
+      this.links.add(path);
+    }
+  }
+
   run(command, { input = Buffer.alloc(0) } = {}) {
     this.commands.push(command);
     if (this.commands.length > this.failAfter) {
       return Promise.reject(Object.assign(new Error('the cable was pulled'), { lost: true }));
+    }
+    const isLink = /^test -L '([^']+)'$/.exec(command);
+    if (isLink && this.links.has(isLink[1])) {
+      return Promise.resolve({ code: 0, out: Buffer.alloc(0), err: Buffer.alloc(0) });
     }
     let local = command;
     for (const prefix of PREFIXES) local = local.replaceAll("'" + prefix, "'" + this.root + prefix);
@@ -101,7 +122,22 @@ class FakeUnit {
       shell.on('close', code => resolve({ code, out: Buffer.concat(out), err: Buffer.concat(err) }));
       shell.stdin.on('error', () => {});
       shell.stdin.end(input);
+    }).then(result => {
+      if (result.code === 0) this.remember(command);
+      return result;
     });
+  }
+
+  remember(command) {
+    const chmod = /^chmod ([0-7]{3,4}) '([^']+)'(?: && mv '[^']+' '([^']+)')?$/.exec(command);
+    if (chmod) {
+      this.modes.set(chmod[3] || chmod[2], parseInt(chmod[1], 8));
+      if (chmod[3]) this.modes.delete(chmod[2]);
+    }
+    for (const removed of command.matchAll(/(?:^|&&) rm -f '([^']+)'/g)) {
+      this.modes.delete(removed[1]);
+      this.links.delete(removed[1]);
+    }
   }
 
   close() {}

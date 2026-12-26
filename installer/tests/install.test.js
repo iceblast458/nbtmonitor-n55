@@ -27,8 +27,8 @@ test('a fresh install arms the page last and matches the build', async () => {
   await install(unit, payload, (text, done, total) => steps.push([done, total]));
   assert.deepEqual(steps.at(-1), [FILES.length + 3, FILES.length + 3]);
   for (const name of FILES) assert.deepEqual(await fs.readFile(fake.path(at(name))), payload.files[name], name);
-  assert.equal((await fs.stat(fake.path(at('nbt_dpf')))).mode & 0o777, 0o755);
-  assert.equal((await fs.stat(fake.path(at('dids.cfg')))).mode & 0o777, 0o644);
+  assert.equal(fake.mode(at('nbt_dpf')), 0o755);
+  assert.equal(fake.mode(at('dids.cfg')), 0o644);
   const writes = fake.commands.filter(command => command.startsWith('chmod 06') || command.startsWith('chmod 07'));
   assert.match(writes.at(-1), /armed/);
   assert.match(writes.at(-2), /Dpf\.manifest/);
@@ -105,7 +105,7 @@ test('installing again cancels a removal, and unknown files or links stop the wo
   await fake.restart();
   await assert.rejects(finishRemoval(unit), /notes\.txt/);
   await fs.rm(fake.path(at('dids.cfg')), { force: true });
-  await fs.symlink('/etc/hostname', fake.path(at('dids.cfg')));
+  await fake.symlink(at('dids.cfg'), '/etc/hostname');
   await assert.rejects(install(unit, payload), /inhabituel/);
 });
 

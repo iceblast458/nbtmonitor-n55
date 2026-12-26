@@ -10,11 +10,11 @@ left in the car.
 > **Status:** the C++ and panel host tests and the source-rule checks pass, and the QNX reader, page library and
 > Windows installer were built on 26 December 2026. The iDrive pages and installer are in French; all 1378 fault
 > labels were reviewed and rewritten as concise French forms (see the
-> [French review report](docs/review/revue-libelles-defauts-n55.html)). The installer unit suite passes 14 of 16 checks
-> under MSYS2; the other two expect POSIX execute bits and symlink creation, which this Windows session does not
-> provide. The page library was linked against link-only stubs carrying the exact framework symbols of the upstream
-> v1.0 release because the real head-unit libraries are not on this PC. **This N55 build has not been run on QNX or on
-> a car**; read [What is not verified](apps/dpf/README.md#what-is-not-verified) before using it.
+> [French review report](docs/review/revue-libelles-defauts-n55.html)). The installer unit suite passes all 16 checks
+> under MSYS2; its fake head unit records the installer's chmod results and, where Windows cannot create a link, its
+> symlink probes. The page library was linked against link-only stubs carrying the exact framework symbols of the
+> upstream v1.0 release because the real head-unit libraries are not on this PC. **This N55 build has not been run on
+> QNX or on a car**; read [What is not verified](apps/dpf/README.md#what-is-not-verified) before using it.
 
 ![Injection page](docs/images/screens/injection.png)
 
