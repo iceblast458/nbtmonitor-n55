@@ -91,13 +91,14 @@ car.
 ## Install with the installer
 
 You need a first-generation NBT head unit with root SSH access, an ENET cable in the OBD port with the ignition on, and
-a Windows PC. Run the built **NBTmonitor-Installer.exe** and follow the four steps: accept the risk and press **Start**,
-then **Connect**, **Install** and **Restart NBT**. Keep the ignition on for 2 minutes at the first start of the page.
-**Uninstall** removes the app; restart the unit and connect again so that the files are deleted.
+a Windows PC. Run the built **NBTmonitor-Installer.exe** and follow the four steps: accept the risk and press
+**Démarrer**, then **Se connecter**, **Installer** and **Redémarrer le NBT**. Keep the ignition on for 2 minutes at the
+first start of the page. **Désinstaller** removes the app; restart the unit and connect again so that the files are
+deleted.
 
 ![The installer in four steps: Safety, Connect, Install, Restart](docs/images/installer.png)
 
-If something does not work, press **Save logs** before restarting the unit: a restart deletes the logs.
+If something does not work, press **Enregistrer les journaux** before restarting the unit: a restart deletes the logs.
 
 ## Build from the source code
 
@@ -137,9 +138,8 @@ npm test
 ```
 
 The host suite compiles the page and reader tests on the PC; the Python panel test is run separately in `apps/dpf/panel`.
-It does not replace a test on a car or on QNX. On this Windows PC the installer's `npm test` passed 14 of its 16
-checks under MSYS2: two fail on Windows-only behaviour (mode bits read as 0666 instead of 0755, and creating a test
-symlink without the required privilege), not in the installer logic.
+It does not replace a test on a car or on QNX. On this Windows PC the installer's unit suite passed all 16 checks under
+MSYS2. Its fake head unit records chmod results and link probes so the Windows host does not hide either check.
 
 ## Credits and license
 
