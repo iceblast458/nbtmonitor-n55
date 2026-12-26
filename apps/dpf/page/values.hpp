@@ -8,25 +8,21 @@
 #include <unistd.h>
 
 namespace dpf_page {
-enum Tab { monitor, statistics };
-enum Page { welcome_page, filter_page, engine_page, turbo_page, injection_page, battery_page, gearbox_page,
-            faults_page, page_count };
+enum Page { welcome_page, engine_page, turbo_page, injection_page, battery_page, gearbox_page, faults_page,
+            page_count };
 // hold_ms: how long a page goes on showing an earlier reading while no newer one comes
 enum { max_age_ms = 8000, hold_ms = 60000 };
 
 inline const char* title(unsigned page) {
-    static const char* const names[page_count] = {"Welcome", "DPF Monitor", "Engine", "Turbo", "Injection",
-                                                  "Battery", "Gearbox", "Fault Codes"};
+    static const char* const names[page_count] = {"Welcome", "Engine", "Turbo", "Injection", "Battery", "Gearbox",
+                                                  "Fault Codes"};
     return names[page];
 }
 
 // only the values of the page shown are asked for, so each comes back soon
-inline dpf::mask_t wanted_metrics(unsigned page, unsigned tab) {
+inline dpf::mask_t wanted_metrics(unsigned page) {
     using namespace dpf;
-    const mask_t filter = bit(soot) | bit(ash) | bit(since_km) | bit(filter_temp) | bit(pressure_diff) |
-                          bit(interval_km) | bit(regen_wanted) | bit(regen_locked) | bit(regen_status);
-    // the welcome page shows the tyres and the cabin light, and reads the filter's values for when its page opens
-    if (page == welcome_page) return tyre_metrics | bit(cabin_light) | filter;
+    if (page == welcome_page) return tyre_metrics | bit(cabin_light);
     if (page == faults_page) return bit(fault_count);
     if (page == gearbox_page) return clutch_metrics;
     if (page == engine_page)
@@ -41,9 +37,7 @@ inline dpf::mask_t wanted_metrics(unsigned page, unsigned tab) {
     if (page == battery_page)
         return bit(voltage) | bit(voltage_dde) | bit(current) | bit(battery_temp) | bit(alternator) |
                bit(outside_temp) | bit(battery_soc);
-    if (tab == monitor) return filter;
-    return bit(regen_count) | bit(interrupted) | bit(since_hours) | bit(since_fuel) | bit(soot_measured) |
-           bit(soot_model) | bit(regen_wanted) | bit(regen_locked) | bit(filter_temp) | bit(catalyst_temp);
+    return 0;
 }
 
 class Values {
@@ -85,9 +79,9 @@ public:
     }
 
     // the reader works while this line is fresh and reads the metrics in its mask
-    void demand(uint64_t ms, unsigned page, unsigned tab, const char* path = RAM3_DPF_DEMAND) const {
+    void demand(uint64_t ms, unsigned page, const char* path = RAM3_DPF_DEMAND) const {
         char line[48], temporary[96];
-        const int size = dpf::format_demand(line, sizeof line, ms, wanted_metrics(page, tab));
+        const int size = dpf::format_demand(line, sizeof line, ms, wanted_metrics(page));
         if (size <= 0 || snprintf(temporary, sizeof temporary, "%s.new", path) >= int(sizeof temporary)) return;
         const int fd = open(temporary, O_WRONLY | O_CREAT | O_TRUNC, 0644);
         if (fd < 0) return;
@@ -96,13 +90,11 @@ public:
     }
 
 private:
-    // tyres and clutches keep their figures; the cabin light is only now; a regeneration's state stays hold_ms after
-    // its reading; others go hold_ms after the page came up or after their reading. shown_ms is 0 while coming up
+    // tyres and clutches keep their figures; the cabin light is only now; others go hold_ms after the page came up
+    // or after their reading. shown_ms is 0 while coming up
     static bool held(unsigned metric, const dpf::Sample& last, uint64_t ms, uint64_t shown_ms) {
         using namespace dpf;
-        const mask_t state = bit(regen_status) | bit(regen_wanted) | bit(regen_locked);
         if (!last.stamp_ms || metric == cabin_light) return false;
-        if (state & bit(metric)) return ms < last.stamp_ms + uint64_t(hold_ms);
         const uint64_t from = last.stamp_ms > shown_ms ? last.stamp_ms : shown_ms;
         return !shown_ms || ((tyre_metrics | clutch_metrics) & bit(metric)) || ms < from + uint64_t(hold_ms);
     }

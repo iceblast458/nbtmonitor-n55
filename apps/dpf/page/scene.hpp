@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// what a page shows besides the reader's numbers: the car of the welcome page and the state of a regeneration
+// what a page shows besides the reader's numbers: the car of the welcome page and its tyres
 #ifndef APPS_DPF_PAGE_SCENE_HPP
 #define APPS_DPF_PAGE_SCENE_HPP
 #include "apps/dpf/page/motion.hpp"
@@ -72,13 +72,6 @@ inline void welcome_images(unsigned* ids, const Values& v, const Scene& scene) {
     tyre_images(ids, v, scene);
     ids[0] = welcome_backdrop + (scene.lights ? 1 : 0);
     ids[split_backdrop - backdrop] = welcome_split;
-}
-
-// the pill under the soot load, nothing without a word from the control unit
-inline unsigned regen_pill(const Values& v) {
-    if (v.has(dpf::regen_locked) && v.value(dpf::regen_locked)) return regen_pills + 2;
-    if (regenerating(v)) return regen_pills + 1;
-    return v.has(dpf::regen_status) || v.has(dpf::regen_wanted) ? unsigned(regen_pills) : unsigned(pictures);
 }
 }
 #endif

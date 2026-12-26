@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# the line icons of the filter's six cards and of the toolbar buttons
+# the line icons of the cards and of the toolbar buttons
 from math import cos, radians, sin
 
 from draw import font
@@ -7,31 +7,6 @@ from shapes import Pen
 
 TINT = "#bcc4cf"
 SIZE = 38
-
-
-def soot():
-    pen = Pen(SIZE, color=TINT)
-    for row, count in enumerate((1, 2, 3)):
-        for i in range(count):
-            pen.circle(19 + (2*i - row)*5.2, 9 + row*9, 3.1)
-    return pen.result()
-
-
-def ash():
-    pen = Pen(SIZE, color=TINT)
-    pen.outline((3, 30), (19, 8), (35, 30))
-    for x, y in ((14, 25), (19, 21), (24, 25), (10, 27.5), (28, 27.5), (19, 27), (15, 28.5), (23, 28.5)):
-        pen.dot(x, y, 1.0)
-    return pen.result()
-
-
-def road():
-    pen = Pen(SIZE, color=TINT)
-    pen.line((12, 5), (4, 33))
-    pen.line((26, 5), (34, 33))
-    for top, bottom in ((7, 12), (17, 23), (28, 33)):
-        pen.line((19, top), (19, bottom))
-    return pen.result()
 
 
 def thermometer():
@@ -52,37 +27,6 @@ def gauge():
                  (19 + 13*cos(radians(degrees)), 19 + 13*sin(radians(degrees))))
     pen.line((19, 19), (26.5, 11.5))
     pen.dot(19, 19, 2.4)
-    return pen.result()
-
-
-# a circular arrow: the arc, then two barbs back from its tip
-def turn(pen, start, end):
-    pen.arc(19, 19, 12.5, start, end)
-    x, y = 19 + 12.5*cos(radians(end)), 19 + 12.5*sin(radians(end))
-    ahead, across = (-sin(radians(end)), cos(radians(end))), (cos(radians(end)), sin(radians(end)))
-    for side in (-1, 1):
-        pen.line((x, y), (x - 5*ahead[0] + 4*side*across[0], y - 5*ahead[1] + 4*side*across[1]))
-
-
-def regeneration():
-    pen = Pen(SIZE, color=TINT)
-    turn(pen, 200, 340)
-    turn(pen, 20, 160)
-    return pen.result()
-
-
-# a canister with a pipe on each side, the honeycomb inside and two straps, the size of the factory flag
-def toolbar():
-    pen = Pen(52, 40, "#f2f4f7", 2.2)
-    pen.rounded(((9, 9), (43, 31)), 8)
-    for x in (15, 37):
-        pen.line((x, 9.5), (x, 30.5))
-    for x in (21, 26, 31):
-        pen.line((x, 14), (x, 26))
-    for y in (17, 23):
-        pen.line((18, y), (34, y))
-    pen.line((1, 20), (9, 20))
-    pen.line((43, 20), (51, 20))
     return pen.result()
 
 

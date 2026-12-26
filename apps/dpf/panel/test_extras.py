@@ -3,12 +3,12 @@
 import split_screen
 
 PRESSURES = 52  # the pictures of each wheel's pressure
-EXTRAS = [*range(55004, 55009), *range(55305, 55309), *range(55800, 55811), *range(55820, 55823),
-          *range(55830, 55832), *(56000 + 100*wheel + i for wheel in range(4) for i in range(PRESSURES)),
+EXTRAS = [*range(55004, 55009), *range(55305, 55309), *range(55800, 55811), *range(55830, 55832),
+          *(56000 + 100*wheel + i for wheel in range(4) for i in range(PRESSURES)),
           *range(56400, 56427)]
 FULL, HALF, PICTURE, MOVING, REAR = (1024, 374), (690, 374), (480, 298), (420, 356), (730, 290)
-# the models of the toolbar buttons and their images: welcome, filter, four pages, gearbox, fault codes
-BUTTONS = ((95, 55305), (30, 55300), (97, 55301), (98, 55302), (99, 55303), (93, 55304), (94, 55307), (92, 55306))
+# the models of the toolbar buttons and their images: welcome, four pages, gearbox, fault codes
+BUTTONS = ((95, 55305), (97, 55301), (98, 55302), (99, 55303), (93, 55304), (94, 55307), (92, 55306))
 
 
 def check_extras(images):
@@ -16,7 +16,7 @@ def check_extras(images):
     assert images[55004].tobytes() != images[55005].tobytes()
     assert all(images[i].size == (52, 40) and images[i].getbbox() for i in range(55305, 55309))
     check_car(images)
-    assert all(images[i].size == PICTURE and images[i].getbbox() for i in (*range(55820, 55823), *range(55830, 55832)))
+    assert all(images[i].size == PICTURE and images[i].getbbox() for i in range(55830, 55832))
 
 
 # what opens on the car and the pressures have the size of the slot of their wheel's model
@@ -42,15 +42,15 @@ def check_car(images):
 
 
 # the buttons take their icons from their own models, and each text has a model and a place on the full screen
-def check_buttons(tree, models, flag):
+def check_buttons(tree, models):
     for model, image in BUTTONS:
-        assert models.pop(model) == (56892 if flag and model == 30 else image), model
+        assert models.pop(model) == image, model
     state = tree.find(".//toolbarHmiState")
     buttons = [(int(b.get("action")), int(b.get("imageModel"))) for b in state.findall(".//button")]
     assert buttons == [(21 + i, model) for i, (model, _) in enumerate(BUTTONS)]
     labels = state.findall("components/label")
     assert [int(label.get("model")) for label in labels] == sorted(int(label.get("model")) for label in labels)
-    assert {int(label.get("model")) for label in labels} == set(range(200, 227))
+    assert {int(label.get("model")) for label in labels} == set(range(200, 221))
     for label in labels:
         assert tree.find(f".//raDataModel[@id='{label.get('model')}']") is not None
         size = {p.get("id"): p.get("value") for p in label.iter("property")}

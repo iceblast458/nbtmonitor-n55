@@ -22,13 +22,12 @@ def dump_tool(folder):
     return binary
 
 
-def run(binary, folder, scene, soot=None):
-    command = [binary, scene, *([str(soot)] if soot is not None else [])]
-    return subprocess.run(command, cwd=folder, check=True, capture_output=True, text=True).stdout.splitlines()
+def run(binary, folder, scene):
+    return subprocess.run([binary, scene], cwd=folder, check=True, capture_output=True, text=True).stdout.splitlines()
 
 
-def models(binary, folder, scene, soot=None):
-    lines = run(binary, folder, scene, soot)
+def models(binary, folder, scene):
+    lines = run(binary, folder, scene)
     return {int(a): int(b) for a, b in (line.split() for line in lines if not line.startswith("text "))}
 
 
@@ -69,9 +68,9 @@ def compose(panel, chosen, split=False, words=None):
     return canvas
 
 
-# the toolbar buttons under one another, the DPF page's one highlighted
+# the toolbar buttons under one another, the Engine page's one highlighted
 def buttons(panel):
-    drawn = (55305, 55300, 55301, 55302, 55303, 55304, 55307, 55306)
+    drawn = (55305, 55301, 55302, 55303, 55304, 55307, 55306)
     strip = Image.new("RGBA", (90, 14 + 48*len(drawn)), BACKGROUND)
     strip.paste(Image.new("RGBA", (70, 46), (190, 24, 32, 255)), (10, 57))
     for index, image in enumerate(drawn):
@@ -85,17 +84,11 @@ def main(folder, images):
     for _ in panel.generate(folder / "Dpf.xml"):
         pass
     binary = dump_tool(folder)
-    for name, scene, soot in (("welcome", "welcome", None), ("welcome-lights", "lights", None),
-                              ("welcome-doors", "doors", None), ("welcome-low", "low", None),
-                              ("welcome-dome", "dome", None),
-                              ("welcome-hood", "hood", None), ("welcome-boot", "boot", None),
-                              ("welcome-open", "open", None),
-                              ("dpf-monitor", "monitor", None), ("dpf-statistics", "statistics", None),
-                              ("dpf-monitor-full", "monitor", 450), ("dpf-monitor-empty", "monitor", 40),
-                              ("dpf-regenerating", "running", None), ("dpf-blocked", "locked", None),
-                              ("faults", "faults", None),
-                              ("faults-clear", "clear", None)):
-        chosen = models(binary, folder, scene, soot)
+    for name, scene in (("welcome", "welcome"), ("welcome-lights", "lights"), ("welcome-doors", "doors"),
+                        ("welcome-low", "low"), ("welcome-dome", "dome"), ("welcome-hood", "hood"),
+                        ("welcome-boot", "boot"), ("welcome-open", "open"), ("faults", "faults"),
+                        ("faults-clear", "clear")):
+        chosen = models(binary, folder, scene)
         compose(panel, chosen, words=texts(binary, folder, scene)).save(images / f"{name}.png")
     for page in ("engine", "turbo", "injection", "battery"):
         compose(panel, models(binary, folder, page)).save(images / f"{page}.png")
@@ -104,9 +97,6 @@ def main(folder, images):
         name = "gearbox-split" if split else "gearbox"
         chosen, words = models(binary, folder, "gearbox"), texts(binary, folder, "gearbox")
         compose(panel, chosen, split, words).save(images / f"{name}.png")
-    for scene in ("monitor", "statistics"):
-        chosen, words = models(binary, folder, scene), texts(binary, folder, scene)
-        compose(panel, chosen, True, words).save(images / f"dpf-split-{scene}.png")
     compose(panel, models(binary, folder, "welcome"), True).save(images / "welcome-split.png")
     buttons(panel).save(images / "toolbar.png")
 

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// the screen of the app: welcome, the filter's two tabs, four pages of values, the gearbox and the fault codes
+// the screen of the app: the welcome page, four pages of values, the gearbox and the fault codes
 #ifndef APPS_DPF_PAGE_DPF_HPP
 #define APPS_DPF_PAGE_DPF_HPP
 #include "apps/dpf/home.h"
@@ -12,8 +12,8 @@
 namespace sport_page {
 class Dpf : public Screen {
 public:
-    Dpf() : page_(dpf_page::welcome_page), tab_(dpf_page::monitor), beat_(0), rows_(0), since_ms_(0), now_ms_(0),
-            shown_ms_(0), values_(), last_(), faults_(), last_faults_(), car_(), actions_(), texts_() {}
+    Dpf() : page_(dpf_page::welcome_page), beat_(0), rows_(0), since_ms_(0), now_ms_(0), shown_ms_(0),
+            values_(), last_(), faults_(), last_faults_(), car_(), actions_(), texts_() {}
     unsigned first() const { return dpf_page::Models::start; }
     unsigned count() const { return dpf_page::Models::size; }
     unsigned readings() const { return 0; }
@@ -33,9 +33,8 @@ public:
     unsigned due_ms(uint64_t ms) const { return page_ == dpf_page::welcome_page ? car_.due_ms(ms) : 0; }
     bool urgent() { return car_.changed() && page_ == dpf_page::welcome_page; }
 
-    // the page stays the one picked last; the filter's page opens on its Monitor tab
+    // the page stays the one picked last
     void enter() {
-        tab_ = dpf_page::monitor;
         rows_ = 0;
         since_ms_ = shown_ms_ = 0;
         values_ = dpf_page::Values();
@@ -44,15 +43,15 @@ public:
     }
     // the first button: the welcome page
     void flag() { pick(dpf_page::welcome_page); }
-    // the filter's button again shows the other tab, the fault codes' button does faultsAgain()
+    // the fault codes' button again goes on with its list; a page picked anew starts fresh
     void pick(unsigned page) {
-        const bool again = page == page_;
-        if (again && page == dpf_page::faults_page) return faultsAgain();
-        tab_ = again && page == dpf_page::filter_page && tab_ == dpf_page::monitor ? dpf_page::statistics
-                                                                                   : dpf_page::monitor;
+        if (page == page_) {
+            if (page == dpf_page::faults_page) faultsAgain();
+            return;
+        }
         rows_ = 0;
-        if (!again) actions_.cancel();
-        if (!again) shown_ms_ = 0;
+        actions_.cancel();
+        shown_ms_ = 0;
         page_ = page;
     }
     void expire(uint64_t ms) {
@@ -60,7 +59,7 @@ public:
         if (!shown_ms_) shown_ms_ = ms;
         now_ms_ = ms;
         values_.read(ms);
-        values_.demand(ms, page_, tab_);
+        values_.demand(ms, page_);
         if (page_ == dpf_page::faults_page) faults_ = dpf_page::read_faults(since_ms_, ms);
         if (faults_.stamp_ms) last_faults_ = faults_;
         if (page_ == dpf_page::faults_page) actions_.step(ms, faults_);
@@ -70,8 +69,8 @@ public:
         const dpf_page::Scene scene = this->scene();
         dpf_page::Values shown = values_;
         shown.recall(last_, now_ms_, shown_ms_);
-        copy(dpf_page::Models(shown, page_, tab_, ++beat_, scene), ids);
-        texts_.compose(page_, scene, listed(), rows_, shown, tab_);
+        copy(dpf_page::Models(shown, page_, ++beat_, scene), ids);
+        texts_.compose(page_, scene, listed(), rows_, shown);
     }
     // the backdrop and the large pictures, so that a page picked is there before its figures
     bool early(unsigned i) const {
@@ -81,7 +80,7 @@ public:
                model == photo || model == load;
     }
     void blank(unsigned* ids) {
-        copy(dpf_page::Models(dpf_page::Values(), dpf_page::welcome_page, dpf_page::monitor), ids);
+        copy(dpf_page::Models(dpf_page::Values(), dpf_page::welcome_page), ids);
     }
     unsigned texts() const { return dpf_page::Texts::count; }
     unsigned textModel(unsigned i) const { return dpf_page::Texts::model(i); }
@@ -115,7 +114,7 @@ private:
         scene.dialog = actions_.dialog();
         return scene;
     }
-    unsigned page_, tab_, beat_, rows_;
+    unsigned page_, beat_, rows_;
     uint64_t since_ms_, now_ms_, shown_ms_;  // shown_ms_: when this page came up, 0 until the first look after it
     dpf_page::Values values_;
     dpf::Sample last_[dpf::metric_count];  // the last reading of each value, kept from one visit to the next

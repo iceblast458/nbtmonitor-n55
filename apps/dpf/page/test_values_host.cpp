@@ -63,7 +63,7 @@ static void recalls() {
     read.recall(last, 10300, 10000);
     unlink(path);
     up.recall(last, 500000, 0);
-    assert(up.value(dpf::soot) == 5 && !up.has(dpf::ash) && !up.has(dpf::regen_wanted) && !up.link());
+    assert(up.value(dpf::soot) == 5 && !up.has(dpf::ash) && !up.has(dpf::coolant) && !up.link());
     later.recall(last, 500000 + hold_ms - 1, 500000);
     over.recall(last, 500000 + hold_ms, 500000);
     assert(later.has(dpf::soot) && !over.has(dpf::soot) && over.has(dpf::tyre_fl));
@@ -78,35 +78,29 @@ static void demands() {
     const char* path = "dpf-test-demand";
     char line[64];
     unlink(path);
-    Values().demand(5000, filter_page, monitor, path);
+    const dpf::mask_t welcome = wanted_metrics(welcome_page);
+    assert(welcome == (dpf::tyre_metrics | dpf::bit(dpf::cabin_light)));
+    Values().demand(5000, welcome_page, path);
     FILE* file = fopen(path, "r");
     assert(file && fgets(line, sizeof line, file));
     fclose(file);
     uint64_t ms;
     dpf::mask_t mask;
-    assert(dpf::parse_demand(line, ms, mask) && ms == 5000 && mask == wanted_metrics(filter_page, monitor));
-    Values().demand(5100, filter_page, statistics, path);
-    file = fopen(path, "r");
-    assert(file && fgets(line, sizeof line, file));
-    fclose(file);
-    assert(dpf::parse_demand(line, ms, mask) && ms == 5100 && mask == wanted_metrics(filter_page, statistics));
+    assert(dpf::parse_demand(line, ms, mask) && ms == 5000 && mask == welcome);
     assert(access("dpf-test-demand.new", F_OK) != 0);
-    const dpf::mask_t first = wanted_metrics(filter_page, monitor), second = wanted_metrics(filter_page, statistics);
-    assert((first | second) == dpf::dpf_metrics && (first & second & dpf::bit(dpf::filter_temp)));
-    const dpf::mask_t welcome = wanted_metrics(welcome_page, monitor);
-    assert(welcome == (first | dpf::tyre_metrics | dpf::bit(dpf::cabin_light)));
-    assert(wanted_metrics(faults_page, monitor) == dpf::bit(dpf::fault_count));
-    dpf::mask_t every = first | second | welcome;
-    for (unsigned page = engine_page; page < page_count; ++page) {
-        assert(!(wanted_metrics(page, monitor) & dpf::dpf_metrics));
-        every |= wanted_metrics(page, monitor);
+    const dpf::mask_t faults = wanted_metrics(faults_page);
+    assert(faults == dpf::bit(dpf::fault_count));
+    dpf::mask_t every = welcome | faults;
+    for (unsigned page = engine_page; page < faults_page; ++page) {
+        assert(!(wanted_metrics(page) & dpf::dpf_metrics));
+        every |= wanted_metrics(page);
     }
-    assert(every == dpf::all_metrics);
-    Values().demand(5200, battery_page, monitor, path);
+    assert(every == (dpf::all_metrics & ~dpf::dpf_metrics));
+    Values().demand(5200, battery_page, path);
     file = fopen(path, "r");
     assert(file && fgets(line, sizeof line, file));
     fclose(file);
-    assert(dpf::parse_demand(line, ms, mask) && mask == wanted_metrics(battery_page, monitor));
+    assert(dpf::parse_demand(line, ms, mask) && mask == wanted_metrics(battery_page));
     unlink(path);
 }
 

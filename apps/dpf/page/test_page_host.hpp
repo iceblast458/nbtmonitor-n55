@@ -13,7 +13,7 @@ inline bool shows(unsigned backdrop, const char* title) {
     return bmw::models[dpf_page::backdrop] == backdrop && !strcmp(bmw::title, title);
 }
 
-// the button of a page is the action after the flag's: choices[0] is the filter's
+// the button of a page is the action after the flag's: choices[0] is the engine's
 inline void open(unsigned page) {
     press(bmw::choices[page - 1]);
     bmw::dispatch();

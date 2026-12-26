@@ -9,19 +9,6 @@
 
 using namespace sport_page;
 
-static void filter() {
-    open(dpf_page::filter_page);
-    assert(shows(dpf_page::monitor_backdrop, "DPF Monitor"));
-    open(dpf_page::filter_page);
-    assert(bmw::models[dpf_page::backdrop] == dpf_page::statistics_backdrop);
-    assert(!strcmp(bmw::labels[dpf_page::stat_texts + 5], "-- / --  |  --"));
-    const unsigned changed = bmw::calls;
-    bmw::dispatch();
-    assert(bmw::calls == changed);
-    open(dpf_page::filter_page);
-    assert(bmw::models[dpf_page::photo] == dpf_page::filter_image && !bmw::labels[dpf_page::stat_texts][0]);
-}
-
 static void others() {
     const char* const titles[] = {"Engine", "Turbo", "Injection", "Battery", "Gearbox"};
     for (unsigned i = 0; i < 5; ++i) {
@@ -126,7 +113,6 @@ int main() {
     bmw::dispatch();
     assert(programs == 1 && !strcmp(bmw::title, "Welcome"));
     assert(bmw::models[dpf_page::faults_button] == dpf_page::faults_icon);
-    filter();
     others();
     codes();
     turns();

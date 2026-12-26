@@ -4,9 +4,9 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
-from draw import font, WHITE
+from draw import font, label, WHITE
 from parts import after_value, OUTLINE
-from scene import monitor, CAPTION, LINE
+from scene import Flow, CAPTION, LINE
 from shapes import fewer_shades, outlined, K
 import battery_icons as power
 import gearbox_art as gearbox
@@ -14,7 +14,7 @@ import page_icons as icons
 from icons import gauge, thermometer
 
 HERE = Path(__file__).resolve().parent / "renders"
-# model, integer cells and a further cell of each card: the cells of the filter's cards
+# model, integer cells and whether the card's model has a tenths cell
 MODELS = ((39, 2, True), (42, 2, True), (45, 4, False), (49, 3, False), (52, 3, False), (55, 4, False))
 DEGREES = "\u00b0C"
 CARDS = {
@@ -47,16 +47,45 @@ CHARGE_AT, CHARGE_SIZE = (468, 99), (160, 64)
 MOVING_AT, MOVING = (344, 18), (404, 250)
 
 
+# the six cards of a page with the picture between the two columns of a full screen
+def cards(split, six):
+    image = Image.new("RGBA", (690 if split else 1024, 374))
+    columns = (18, 352) if split else (18, 746)
+    width = 320 if split else 260
+    groups = []
+    for index, (name, icon, model, count, fraction, unit) in enumerate(six):
+        left, top = columns[index // 3], 16 + 84*(index % 3)
+        image.alpha_composite(outlined(width, 74, 11, LINE), (left, top))
+        image.alpha_composite(icon(), (left + 14, top + 18))
+        label(image, name, left + 64, top + 24, 21, 0, CAPTION)
+        flow = Flow(image, left + 64, top + 64, "monitor")
+        flow.digits(model, count, fraction)
+        flow.text(unit)
+        groups += flow.groups
+    return image, groups
+
+
+# where the cells of the six cards go on the full or the split screen
+def card_groups(split):
+    columns = (18, 352) if split else (18, 746)
+    groups = []
+    for index, (model, count, fraction) in enumerate(MODELS):
+        flow = Flow(None, columns[index // 3] + 64, 16 + 84*(index % 3) + 64, "monitor")
+        flow.digits(model, count, fraction)
+        groups += flow.groups
+    return groups
+
+
 def backdrop(page, split):
     if page == "gearbox":
         return gearbox.backdrop(split)
-    cards = []
+    cards_ = []
     for i, (name, icon, unit) in enumerate(CARDS[page]):
         model, count, wide = MODELS[i]
         if i in CLOSE.get(page, ()):
             count, wide = count + 1, False
-        cards.append((name, icon, model, count, wide, unit))
-    return fewer_shades(monitor(split, cards, ())[0], 20, 10)
+        cards_.append((name, icon, model, count, wide, unit))
+    return fewer_shades(cards(split, cards_)[0], 20, 10)
 
 
 def text(image, x, baseline, words, size, color=WHITE, weight="Bold", anchor="ls", stroke=2):

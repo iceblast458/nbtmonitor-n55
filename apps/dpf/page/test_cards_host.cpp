@@ -29,10 +29,10 @@ static Values record(const int (*figures)[2], unsigned count) {
 static void engine() {
     const int figures[][2] = {{dpf::coolant, 88}, {dpf::rpm, 1850}, {dpf::oil_pressure, 32},
                               {dpf::oil_temp, -7}, {dpf::fuel_temp, 100}};
-    const Models m(record(figures, 5), engine_page, monitor);
+    const Models m(record(figures, 5), engine_page);
     const unsigned d = monitor_digits;
     assert(id(m, backdrop) == page_backdrops && id(m, split_backdrop) == page_backdrops + 1);
-    assert(id(m, picture) == pictures + 1 && id(m, photo) == no_filter && id(m, load) == no_load);
+    assert(id(m, picture) == pictures + 1 && id(m, photo) == blank_slot && id(m, load) == blank_slot);
     assert(id(m, soot_cells + 2) == wide_digits + 8 && id(m, soot_cells) == d + 8 && id(m, soot_cells + 1) == d + 11);
     assert(id(m, ash_cells + 2) == wide_digits && id(m, ash_cells) == d && id(m, ash_cells + 1) == d + 1);
     assert(id(m, since_km_cells) == d && id(m, since_km_cells + 1) == d + 5 && id(m, since_km_cells + 3) == d + 1);
@@ -44,7 +44,7 @@ static void engine() {
 static void turbo() {
     const int figures[][2] = {{dpf::boost, 2453}, {dpf::boost_target, 2503}, {dpf::ambient, 1003},
                               {dpf::turbo_speed, 112}};
-    Models m(record(figures, 4), turbo_page, monitor);
+    Models m(record(figures, 4), turbo_page);
     assert(id(m, soot_cells + 2) == wide_digits && id(m, soot_cells) == monitor_digits + 5);
     assert(id(m, soot_cells + 1) == points + 1);
     assert(id(m, ash_cells + 2) == wide_digits + 2 && id(m, ash_cells + 1) == monitor_digits + 1);
@@ -52,7 +52,7 @@ static void turbo() {
     assert(id(m, percent + 2) == big_points + 1);
     // without the ambient pressure the standard one is taken; below it the boost shows zero
     const int vacuum[][2] = {{dpf::boost, 990}};
-    m = Models(record(vacuum, 1), turbo_page, monitor);
+    m = Models(record(vacuum, 1), turbo_page);
     assert(id(m, percent) == big_digits && id(m, percent + 1) == big_digits);
     assert(id(m, percent + 2) == big_points);
 }
@@ -60,7 +60,7 @@ static void turbo() {
 static void injection() {
     const int figures[][2] = {{dpf::inj_quantity, 184}, {dpf::fuel_flow, 2000}, {dpf::corr_1, 35},
                               {dpf::corr_2, -80}, {dpf::corr_3, 401}};
-    const Models m(record(figures, 5), injection_page, monitor);
+    const Models m(record(figures, 5), injection_page);
     const unsigned d = monitor_digits;
     assert(id(m, soot_cells + 2) == d + 16 && id(m, soot_cells) == d + 8 && id(m, soot_cells + 1) == d + 1);
     assert(id(m, ash_cells + 2) == d + 21 && id(m, ash_cells) == d + 9 && id(m, ash_cells + 1) == d + 9);
@@ -73,14 +73,14 @@ static void injection() {
 static void battery() {
     const int figures[][2] = {{dpf::current, 6}, {dpf::battery_temp, -20}, {dpf::outside_temp, -3},
                               {dpf::battery_soc, 82}, {dpf::voltage, 144}};
-    Models m(record(figures, 5), battery_page, monitor);
+    Models m(record(figures, 5), battery_page);
     const unsigned d = monitor_digits;
     assert(id(m, since_km_cells) == d + 6 && id(m, since_km_cells + 1) == plus_sign);
     assert(id(m, ash_cells + 2) == wide_digits && id(m, ash_cells) == d + 2 && id(m, ash_cells + 1) == d + 10);
     assert(id(m, interval_cells) == d + 3 && id(m, interval_cells + 1) == d + 10);
     assert(id(m, soot_cells + 2) == d + 16 && id(m, moving) == charges + 8 && id(m, picture) == pictures + 4);
     const int loose[][2] = {{dpf::current, -150}};
-    m = Models(record(loose, 1), battery_page, monitor);
+    m = Models(record(loose, 1), battery_page);
     assert(id(m, since_km_cells + 3) == d + 10 && id(m, since_km_cells + 2) == d + 1);
     assert(id(m, moving) == charges && id(m, percent) == big_digits + 10);
 }

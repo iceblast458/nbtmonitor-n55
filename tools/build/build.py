@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # Copyright (C) 2026 HUCraft
 # build NBTmonitor and put its files where the installer takes them from: build/payload/
-# usage: python tools/build/build.py [--hmi-libs local/hmi-libs] [--factory-flag]
+# usage: python tools/build/build.py [--hmi-libs local/hmi-libs]
 import argparse
 from datetime import datetime, timezone
 from hashlib import sha256
@@ -40,11 +40,9 @@ def main():
     parser = argparse.ArgumentParser(description="Build NBTmonitor for the installer.")
     parser.add_argument("--hmi-libs", type=Path, default=REPOSITORY / "local" / "hmi-libs",
                         help="folder with libAppFramework.A.so and libCoreFramework.A.so from the head unit")
-    parser.add_argument("--factory-flag", action="store_true",
-                        help="keep the head unit's own flag on the toolbar button")
     args = parser.parse_args()
     command = [sys.executable, "-B", str(REPOSITORY / "apps" / "dpf" / "build.py"), "--fw", str(args.hmi_libs)]
-    subprocess.run(command + (["--factory-flag"] if args.factory_flag else []), cwd=REPOSITORY, check=True)
+    subprocess.run(command, cwd=REPOSITORY, check=True)
     collect(REPOSITORY / "build" / "dpf" / "page" / "payload")
     print("Done: %s\nNow start the installer with: npm start" % PAYLOAD)
 

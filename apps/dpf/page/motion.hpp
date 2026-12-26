@@ -6,14 +6,6 @@
 #include "apps/dpf/page/values.hpp"
 
 namespace dpf_page {
-inline bool regenerating(const Values& v) {
-    using namespace dpf;
-    if (v.has(regen_status)) return (v.value(regen_status) & 1) != 0;
-    // a car without that status: the control unit asks for a regeneration and the filter is hot
-    return v.has(regen_wanted) && v.value(regen_wanted) != 0 && v.has(filter_temp) &&
-           v.value(filter_temp) >= int(hot_filter_c);
-}
-
 // still without any reading and while the value that shows the part at work reads zero
 inline bool runs(const Values& v, unsigned metric) { return v.link() && (!v.has(metric) || v.value(metric) > 0); }
 
@@ -24,14 +16,9 @@ inline unsigned turning(unsigned first, unsigned beat, bool fast) {
 }
 
 // the first image of the charges is empty: nothing moves. the battery's filling is put there by its page
-inline unsigned motion(const Values& v, unsigned page, unsigned tab, unsigned beat) {
+inline unsigned motion(const Values& v, unsigned page, unsigned beat) {
     using namespace dpf;
     const unsigned still = charges;
-    if (page == filter_page) {
-        if (tab != monitor) return still;
-        if (regenerating(v)) return dpf_burn + (beat / 2) % burn_frames;
-        return runs(v, pressure_diff) ? dpf_soot + (beat / 2) % soot_frames : still;
-    }
     if (page == engine_page)
         return runs(v, rpm) ? turning(engine_spin, beat, v.value(rpm) >= int(fast_rpm)) : still;
     if (page == turbo_page)

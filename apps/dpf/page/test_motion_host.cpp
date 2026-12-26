@@ -30,54 +30,35 @@ static Values got(Reading a, Reading b = Reading(), Reading c = Reading()) {
     return v;
 }
 
-static void filter() {
-    const Reading flow = {dpf::pressure_diff, 6}, none = {dpf::pressure_diff, 0};
-    const Reading hot = {dpf::filter_temp, 600}, asked = {dpf::regen_wanted, 1};
-    for (unsigned beat = 0; beat < 9; ++beat) {
-        assert(motion(got(flow), filter_page, monitor, beat) == dpf_soot + beat / 2 % 4);
-        const Reading running = {dpf::regen_status, 3};
-        assert(motion(got(flow, running), filter_page, monitor, beat) == dpf_burn + beat / 2 % 4);
-    }
-    assert(motion(got(none), filter_page, monitor, 1) == charges);
-    assert(motion(got(flow), filter_page, statistics, 1) == charges);
-    // bit 0 alone says that one runs; where the car has the state, nothing else is guessed
-    const Reading idle = {dpf::regen_status, 2};
-    assert(!regenerating(got(idle, hot, asked)) && regenerating(got(hot, asked)));
-    const Reading warm = {dpf::filter_temp, 499}, unasked = {dpf::regen_wanted, 0};
-    assert(!regenerating(got(warm, asked)) && !regenerating(got(hot, unasked)) && !regenerating(got(hot)));
-}
-
 static void turningParts() {
     const Reading off = {dpf::rpm, 0}, slow = {dpf::rpm, 800}, fast = {dpf::rpm, 2000};
-    assert(motion(got(off), engine_page, monitor, 2) == charges);
-    assert(motion(got(slow), engine_page, monitor, 2) == charges);
-    assert(motion(got(slow), engine_page, monitor, 3) == engine_spin);
-    assert(motion(got(slow), engine_page, monitor, 6) == engine_spin + 1);
-    assert(motion(got(fast), engine_page, monitor, 2) == engine_spin);
-    assert(motion(got(fast), engine_page, monitor, 6) == engine_spin + 2);
-    assert(motion(got(fast), engine_page, monitor, 8) == charges);
+    assert(motion(got(off), engine_page, 2) == charges);
+    assert(motion(got(slow), engine_page, 2) == charges);
+    assert(motion(got(slow), engine_page, 3) == engine_spin);
+    assert(motion(got(slow), engine_page, 6) == engine_spin + 1);
+    assert(motion(got(fast), engine_page, 2) == engine_spin);
+    assert(motion(got(fast), engine_page, 6) == engine_spin + 2);
+    assert(motion(got(fast), engine_page, 8) == charges);
     const Reading air = {dpf::air_mass, 200}, stopped = {dpf::air_mass, 0}, high = {dpf::turbo_speed, 112};
-    assert(motion(got(stopped), turbo_page, monitor, 2) == charges);
-    assert(motion(got(air), turbo_page, monitor, 3) == turbo_spin);
-    assert(motion(got(air, high), turbo_page, monitor, 2) == turbo_spin);
+    assert(motion(got(stopped), turbo_page, 2) == charges);
+    assert(motion(got(air), turbo_page, 3) == turbo_spin);
+    assert(motion(got(air, high), turbo_page, 2) == turbo_spin);
 }
 
 static void stillPages() {
     const Reading fuel = {dpf::inj_quantity, 180};
-    for (unsigned beat = 0; beat < 9; ++beat) assert(motion(got(fuel), injection_page, monitor, beat) == charges);
+    for (unsigned beat = 0; beat < 9; ++beat) assert(motion(got(fuel), injection_page, beat) == charges);
     const Reading charge = {dpf::battery_soc, 82};
-    assert(motion(got(charge), battery_page, monitor, 3) == charges);
+    assert(motion(got(charge), battery_page, 3) == charges);
     for (unsigned page = 0; page < page_count; ++page)
-        assert(motion(Values(), page, monitor, 1) == charges);
-    const Reading flow = {dpf::pressure_diff, 6};
-    const Models models(got(flow), filter_page, monitor, 3);
-    assert(models.ids[moving - backdrop] == dpf_soot + 1);
+        assert(motion(Values(), page, 1) == charges);
+    const Models models(got(Reading{dpf::rpm, 800}), engine_page, 3);
+    assert(models.ids[moving - backdrop] == engine_spin);
 }
 
 int main() {
     char dir[] = "dpf-motion-XXXXXX";
     assert(mkdtemp(dir) && !chdir(dir));
-    filter();
     turningParts();
     stillPages();
     puts("DPF moving parts passed");

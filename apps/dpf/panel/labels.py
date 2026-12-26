@@ -1,17 +1,15 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# the text components: the fault table and the count under it, the gearbox's figures and the statistics
+# the text components: the fault table and the count under it, and the gearbox's figures
 import xml.etree.ElementTree as ET
 
 import split_screen
 
 import gearbox_art as gearbox
-import scene
 
 HEIGHT, INSET = 42, 16  # a Classic label and the space it leaves left of its text
 ROWS = (48, 100, 152, 204, 256)
 # the first model of each column of the fault table, where it starts on the page and its width
 COLUMNS = ((200, 40, 810), (205, 860, 150))
-STATISTICS_WIDTH = 344  # what the split screen has right of the row names
 
 
 # model, place on the screen as left, top and width, and the left in split screen, where the fault table is hidden
@@ -22,10 +20,6 @@ def places():
     yield 210, (40 + 4 - INSET, 315, 900), split_screen.HIDDEN
     for model, (x, split_x, top) in enumerate(gearbox.figures(), 211):
         yield model, (x + 4 - INSET, top + 8, gearbox.ROOM + INSET), split_x + 4 - INSET
-    full, split = scene.VALUES_AT
-    for row in range(len(scene.ROWS)):
-        top = scene.ROW_TOP + scene.ROW_STEP*row
-        yield 221 + row, (full + 4 - INSET, top + 8, STATISTICS_WIDTH), split + 4 - INSET
 
 
 def add(tree):

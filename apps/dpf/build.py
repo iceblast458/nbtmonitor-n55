@@ -30,7 +30,7 @@ def page(args, stage):
     library = stage / f"lib{NAME}.so"
     nm, providers = build_library(args, library, sources)
     write_symbols(library, nm, providers, stage / "symbols.txt")
-    build_images(stage / f"{NAME}_ALL_Images.zip", Panel(args.factory_flag).generate(stage / f"{NAME}.xml"))
+    build_images(stage / f"{NAME}_ALL_Images.zip", Panel().generate(stage / f"{NAME}.xml"))
     shutil.copyfile(HERE / f"page/{NAME}.manifest", stage / f"{NAME}.manifest")
     with ZipFile(stage / f"{NAME}_ALL_Texts.zip", "w", ZIP_DEFLATED) as texts:
         for language in LANGUAGES:
@@ -64,7 +64,6 @@ def main():
     source = parser.add_mutually_exclusive_group()
     source.add_argument("--hu", type=Path, help="root of the extracted NBT filesystem")
     source.add_argument("--fw", type=Path, default=ROOT / "local/hmi-libs", help="two Classic framework libraries")
-    parser.add_argument("--factory-flag", action="store_true", help="keep the head unit's own flag on the toolbar button")
     args = parser.parse_args()
     args.sdp = qnx.sdp_root()
     args.fw = (args.hu / "opt/hmi/lib" if args.hu else args.fw).resolve()

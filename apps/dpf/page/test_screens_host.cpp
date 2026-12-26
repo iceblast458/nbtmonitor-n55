@@ -54,26 +54,6 @@ static void gearbox() {
     assert(!strcmp(texts.at(clutch_texts + 5 - entry_texts), "  39"));
 }
 
-// the Statistics tab's six rows, with dashes for what the control unit does not give
-static void statisticsRows() {
-    Texts texts;
-    texts.compose(filter_page, Scene(), dpf::Faults(), 0, Values(), statistics);
-    const unsigned first = stat_texts - entry_texts;
-    assert(!strcmp(texts.at(first), "--") && !strcmp(texts.at(first + 1), "--"));
-    assert(!strcmp(texts.at(first + 2), "-- h  |  -- l") && !strcmp(texts.at(first + 3), "-- g  /  -- g"));
-    assert(!strcmp(texts.at(first + 4), "--  /  --") && !strcmp(texts.at(first + 5), "-- / --  |  --"));
-    const int figures[][2] = {{dpf::regen_count, 1234}, {dpf::interrupted, 0}, {dpf::since_hours, 90},
-                              {dpf::since_fuel, 154}, {dpf::soot_measured, 141}, {dpf::soot_model, 5},
-                              {dpf::regen_wanted, 0}, {dpf::regen_locked, 1}, {dpf::filter_temp, 245},
-                              {dpf::catalyst_temp, -7}};
-    texts.compose(filter_page, Scene(), dpf::Faults(), 0, history(figures, 10), statistics);
-    assert(!strcmp(texts.at(first), "1234") && !strcmp(texts.at(first + 1), "0"));
-    assert(!strcmp(texts.at(first + 2), "9.0 h  |  15.4 l") && !strcmp(texts.at(first + 3), "14.1 g  /  0.5 g"));
-    assert(!strcmp(texts.at(first + 4), "no  /  yes") && !strcmp(texts.at(first + 5), "245 / -7  |  MOST"));
-    texts.compose(filter_page, Scene(), dpf::Faults(), 0, history(figures, 10), monitor);
-    assert(!texts.at(first)[0] && !texts.at(first + 5)[0]);
-}
-
 // the first press turns the button into the bin, the second asks, and only a later one sends the request
 static void presses() {
     const char* path = "dpf-test-clear";
@@ -135,7 +115,6 @@ int main() {
     char dir[] = "dpf-screens-XXXXXX";
     assert(mkdtemp(dir) && !chdir(dir));
     table();
-    statisticsRows();
     gearbox();
     presses();
     published();

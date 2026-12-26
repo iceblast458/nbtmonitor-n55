@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// the words the text models show: the fault table, the gearbox's figures and the Statistics tab's rows
+// the words the text models show: the fault table and the gearbox's figures
 #ifndef APPS_DPF_PAGE_TEXTS_HPP
 #define APPS_DPF_PAGE_TEXTS_HPP
 #include "apps/dpf/faults.hpp"
@@ -18,11 +18,10 @@ public:
 
     // screen: which rows of fault codes, five at a time
     void compose(unsigned page, const Scene& scene, const dpf::Faults& faults, unsigned screen,
-                 const Values& values = Values(), unsigned tab = monitor) {
+                 const Values& values = Values()) {
         clear();
         if (page == faults_page && scene.dialog == no_dialog) rows(faults, screen);
         if (page == gearbox_page) clutches(values);
-        if (page == filter_page && tab == statistics) history(values);
     }
     // the screens the fault table needs for its codes
     static unsigned pages(unsigned listed) { return (listed + fault_rows - 1) / fault_rows; }
@@ -68,34 +67,6 @@ private:
             const int missing = (i < 5 ? 4 : 3) - int(strlen(figure));
             snprintf(out, bytes, "%*s%s", missing > 0 ? 2 * missing : 0, "", figure);
         }
-    }
-
-    // a figure of the Statistics tab: a whole one, or with tenths as the reading holds them
-    struct Figure {
-        char text[16];
-        Figure(const Values& v, unsigned metric, bool tenths = false) {
-            const int value = v.value(metric);
-            if (!v.has(metric)) snprintf(text, sizeof text, "--");
-            else if (!tenths) snprintf(text, sizeof text, "%d", value);
-            else snprintf(text, sizeof text, "%s%d.%d", value < 0 ? "-" : "", abs(value) / 10, abs(value) % 10);
-        }
-    };
-    static const char* answer(const Values& v, unsigned metric) {
-        return !v.has(metric) ? "--" : v.value(metric) ? "yes" : "no";
-    }
-
-    // one line for each row of the Statistics tab, beside the names drawn on it
-    void history(const Values& v) {
-        using namespace dpf;
-        snprintf(slot(stat_texts), bytes, "%s", Figure(v, regen_count).text);
-        snprintf(slot(stat_texts + 1), bytes, "%s", Figure(v, interrupted).text);
-        snprintf(slot(stat_texts + 2), bytes, "%s h  |  %s l", Figure(v, since_hours, true).text,
-                 Figure(v, since_fuel, true).text);
-        snprintf(slot(stat_texts + 3), bytes, "%s g  /  %s g", Figure(v, soot_measured, true).text,
-                 Figure(v, soot_model, true).text);
-        snprintf(slot(stat_texts + 4), bytes, "%s  /  %s", answer(v, regen_wanted), answer(v, regen_locked));
-        snprintf(slot(stat_texts + 5), bytes, "%s / %s  |  %s", Figure(v, filter_temp).text,
-                 Figure(v, catalyst_temp).text, v.link() ? "MOST" : "--");
     }
 
     char text_[count][bytes];

@@ -10,11 +10,12 @@ from shapes import Pen, fewer_shades
 import car_art
 import icons
 
-HEADLINE = "Live diagnostics for your BMW diesel"
-STEPS = (("Pick a page with the buttons", "on the left."), ("On DPF, press its button again", "for Statistics."),
+HEADLINE = "Live diagnostics for your BMW petrol"
+STEPS = (("Pick a page with the buttons", "on the left."),
          ("Values need a few seconds.", "A dash means no value."),
-         ("Clearing fault codes: press", "the button again, then confirm."))
-PAGES = ("DPF", "Engine", "Turbo", "Injection", "Battery", "Gearbox", "Faults")
+         ("Fault codes: press the button", "again for the next rows."),
+         ("The page picked last is shown", "again on the next visit."))
+PAGES = ("Engine", "Turbo", "Injection", "Battery", "Gearbox", "Faults")
 LINK = "www.tiktok.com/@hucraftro"
 TEXT, LINE = "#dfe4ea", (96, 106, 120, 200)
 
@@ -60,7 +61,7 @@ def signature(image):
 
 
 def page_marks(image):
-    drawn = (icons.toolbar(), icons.toolbar_engine(), icons.toolbar_turbo(), icons.toolbar_injector(),
+    drawn = (icons.toolbar_engine(), icons.toolbar_turbo(), icons.toolbar_injector(),
              icons.toolbar_battery(), icons.toolbar_gearbox(), icons.toolbar_faults())
     for i, (name, icon) in enumerate(zip(PAGES, drawn)):
         middle = 290 + 66*i
