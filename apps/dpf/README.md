@@ -39,8 +39,12 @@ again; after the last screen it returns to the first. Status is **Active** when 
 bit 3 is set, otherwise **Pending**.
 
 This fork contains the 1378 MEVD172Y entries from the `FORTTEXTE` table of the EdiabasX SGBD documentation. Each has an
-English short text translated from the German description; longer texts are shortened at a word boundary with `...` to
-fit one line, so use ISTA for the complete wording. A code outside the table shows `No short text for this code`.
+English short text translated from the German description. The whole set was manually reviewed against the German in
+eight batches: 205 machine-translation issues were corrected and 138 embedded labels changed, including 76 on-screen
+harmonisations. Longer texts are shortened at a word boundary with `...` to fit one line (1054 labels after review);
+the complete reviewed wording is in the [searchable review table](../../docs/review/revue-libelles-defauts-n55.html) and its
+[CSV export](../../docs/review/revue-libelles-defauts-n55.csv), in French. A code outside the table shows
+`No short text for this code`.
 
 The page is strictly **read-only**. The bin icon, confirmation notice, `14 FF FF FF` request, `dpf-clear` file and all
 clearing state were removed from both the page and the reader. No request from this app erases a fault memory.
@@ -113,8 +117,9 @@ identifiers exists in source but is switched off.
 - **All MEVD172Y DIDs and scales come from the SGBD documentation**, not from a live MEVD172Y exchange. A wrong or
   refused reading shows `--`; check `/fs/ram3/dpf-reader.log` (`got`, `skipped=denied`, `skipped=width`,
   `skipped=out-of-range`).
-- **The fault texts are a translation.** The 1378 entries and their wording should be checked against ISTA when a code
-  appears; long lines in the source are shortened for display. Some terminology may differ from BMW's official wording.
+- **The fault texts are a translation.** All 1378 entries were manually reviewed against the German SGBD and corrected,
+  but they remain this fork's English wording and are not BMW's official ISTA text. Use the review report for the
+  complete wording; long lines in the firmware table are shortened for display. Check ISTA when a code appears.
 - **Fault-code reading** uses the same UDS request that the MEVD172Y SGBD lists for `FS_LESEN`; it was not yet tried on
   the car. Fault clearing is deliberately unavailable.
 - **Welcome, Gearbox and the car drawing** are unchanged upstream features. Their original notes (CDS feed names,

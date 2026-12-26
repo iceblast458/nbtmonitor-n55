@@ -38,7 +38,7 @@ static void table() {
     assert(!strncmp(texts.at(entry_texts - entry_texts), "140010   ", 9));
     assert(sizeof fault_names / sizeof *fault_names == 1378);
     assert(!strcmp(fault_name(0x021209), "DME, coding: write error"));
-    assert(!strcmp(fault_name(0x128B01), "Pre-cat lambda sensor: false air"));
+    assert(!strcmp(fault_name(0x128B01), "Pre-cat lambda: unmetered air"));
     assert(!strcmp(fault_name(0x999999), "No short text for this code"));
 }
 
