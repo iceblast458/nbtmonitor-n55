@@ -9,6 +9,13 @@ the previews in `docs/`. GNU General Public License version 3 (`GPL-3.0-only`, s
 NBTmonitor is built on the parts listed below, which HUCraft changed where it needed to in 2026. They keep their own
 authors and terms.
 
+## N55 fork modifications
+
+This unofficial fork changes the application for the BMW N55 petrol engine (MEVD172Y DME). The changes are released
+under the same GPL-3.0-only terms as NBTmonitor. The English fault-code short texts are derived from the `FORTTEXTE`
+table in the EdiabasX documentation of the MEVD172Y SGBD; consult ISTA for the complete fault description. The
+six-injector picture adapts the original injector render. No BMW software or head-unit library is included.
+
 ## Base platform
 
 `platform/idrive/`, `platform/sport-page/`, `platform/sport-reader/`, `platform/picture/`, `tools/build/` (except

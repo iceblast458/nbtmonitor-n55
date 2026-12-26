@@ -1,48 +1,63 @@
-# NBTmonitor · HUCraft
+# NBTmonitor N55
 
-**Live diagnostics for BMW diesels, right on the factory screen of the first-generation NBT (Next Big Thing).**
-Not for NBT Evo, also not NBT Evo ID4.
-No tablet and no OBD dongle left in the car: the pages live under **MENU → Vehicle information → NBTmonitor**.
+**An unofficial fork of [HUCraft's NBTmonitor](https://github.com/hu-craft1/NBTmonitor) for a petrol BMW N55 on the
+first-generation NBT (Next Big Thing).** It is prepared here for an F10 535i xDrive with the MEVD172Y engine control
+unit. Not for NBT Evo, CIC or EntryNav.
 
-![A tour through the NBTmonitor pages](docs/images/tour.gif)
+The pages live on the factory screen under **MENU → Vehicle information → NBTmonitor**. No tablet and no OBD dongle is
+left in the car.
 
-TikTok: [@hucraftro](https://www.tiktok.com/@hucraftro)
+> **Status:** source and generated previews, validated with the host tests and the source-rule checks. This N55 version
+> has not yet been tried on a car; read [What is not verified](apps/dpf/README.md#what-is-not-verified) before using it.
 
-## Download
-
-The [Releases](https://github.com/hu-craft1/NBTmonitor/releases) page has, for each version:
-
-- **NBTmonitor-Installer.exe**: the Windows installer, nothing to build;
-- **Source code** as ZIP or tar.gz.
-
-The `.exe` is not code-signed, so Windows may warn about it: **More info → Run anyway**.
+![Injection page](docs/images/screens/injection.png)
 
 ## What it does
 
-NBTmonitor adds diagnostic pages to the head unit. The values are read from the car's control units while a page is on
-the screen. It writes no control unit settings and never starts a regeneration. The only thing it deletes is the engine's
-fault codes, and only after you confirm. To read, it prepares a temporary list of values in the engine control unit and,
-if every value is refused, briefly asks for the extended diagnostic session.
+The reader asks the engine control unit for values while a page is on screen. It writes no settings and the fault-code
+page is read-only: the clearing service has been removed from both the page and the reader.
 
 | Page | What it shows |
 |---|---|
 | **Welcome** | the car from above: doors, bonnet, trunk, lights, indicators, interior light and tyre pressures |
-| **DPF** | soot, ash, distance since regeneration, temperature and pressure at the filter, soot load, regeneration |
-| **Statistics** | regenerations, interrupted ones, time and fuel since the last one, measured and modelled soot |
-| **Engine** | oil temperature, pressure and level, coolant, fuel temperature, engine speed |
-| **Turbo** | boost pressure and its target, turbine speed, air mass, intake temperatures |
-| **Injection** | cylinder corrections, injected quantity, fuel consumption, rail pressure |
-| **Battery** | state of charge, voltage, current, temperature, alternator |
+| **Engine** | coolant, fuel and oil temperatures, engine speed, oil pressure and its target, oil level |
+| **Turbo** | boost pressure and its target, air mass, intake and charge air temperatures, ambient pressure |
+| **Injection** | injected quantity, fuel consumption in l/h, rail pressure, lambda, rail target, fuel temperature, and the six cylinders' roughness |
+| **Battery** | state of charge, voltage, current, battery and outside temperature, alternator current |
 | **Gearbox** | fill pressures and rapid fill times of clutches A to E (8-speed automatic) |
-| **Fault codes** | the engine's stored fault codes with description and status, and clearing them |
+| **Fault codes** | the engine control unit's stored codes, five at a time, with an English short text and status |
 
-## The pages
+The **DPF** and **Statistics** pages of the diesel app are gone, because an N55 has no particulate filter. The toolbar
+therefore has seven buttons. Pressing **Fault codes** again shows the next five codes and wraps around.
 
-The pictures are rendered from the application's own files with example values. They are not photos from a car.
+| Engine | Turbo |
+|---|---|
+| ![Engine](docs/images/screens/engine.png) | ![Turbo](docs/images/screens/turbo.png) |
+
+| Battery | Gearbox |
+|---|---|
+| ![Battery](docs/images/screens/battery.png) | ![Gearbox](docs/images/screens/gearbox.png) |
+
+## N55 changes
+
+- **Default reader profile for MEVD172Y.** The built-in table and the shipped `dids.cfg` use the identifiers and scales
+  of the MEVD172Y SGBD: rail pressure `58EF`, rail target `4AC4`, lambda `5889`, fuel temperature `4AD5`, injected
+  quantity `4522`, fuel flow `4ABF`, and more. See [the value table](apps/dpf/README.md#values-and-their-sources).
+- **Six-cylinder petrol Injection page.** Laufunruhe `4A30`–`4A35` is shown for cylinders 1 to 6 in 1/s², lambda in
+  the fifth card, consumption read directly from the DME instead of the removed four-cylinder diesel formula. The page
+  has a new six-injector rail picture.
+- **Read-only fault codes.** 1378 codes of the MEVD172Y `FORTTEXTE` table have an English short text. The confirmation
+  dialog, bin icon, `14 FF FF FF` request and `/fs/ram3/dpf-clear` file are removed. Nothing in this app can erase a
+  fault memory.
+- **Host tests and previews** cover the new six-cylinder page, the 64-bit demand mask, the read-only fault page and the
+  generated images. `tools/check/check_rules.py` reports no problems.
+
+## Preview of the pages
+
+The images are generated from the application's own files with example values. They are not photos or readings from a
+car.
 
 ### Welcome
-
-The car on the screen reacts to your car.
 
 ![Welcome](docs/images/screens/welcome.png)
 
@@ -50,102 +65,69 @@ The car on the screen reacts to your car.
 |---|---|
 | ![Lights](docs/images/screens/welcome-lights.png) | ![Open doors](docs/images/screens/welcome-open.png) |
 
-### Particulate filter (DPF)
+### First-generation values
 
-The honeycomb in the filter fills up with the soot load and changes colour. It pulses during a regeneration.
-
-![DPF](docs/images/screens/dpf.png)
-
-| Regenerating | Statistics |
+| Injection | Fault codes |
 |---|---|
-| ![Regeneration](docs/images/screens/dpf-regeneration.png) | ![Statistics](docs/images/screens/statistics.png) |
-
-### Engine, turbo, injection, battery
-
-| Engine | Turbo |
-|---|---|
-| ![Engine](docs/images/screens/engine.png) | ![Turbo](docs/images/screens/turbo.png) |
-
-| Injection | Battery |
-|---|---|
-| ![Injection](docs/images/screens/injection.png) | ![Battery](docs/images/screens/battery.png) |
-
-### Gearbox and fault codes
-
-| Gearbox | Fault codes |
-|---|---|
-| ![Gearbox](docs/images/screens/gearbox.png) | ![Fault codes](docs/images/screens/faults.png) |
-
-## How to use it
-
-- Pick a page with the buttons on the left, using the iDrive controller.
-- On **DPF**, press its button once more for **Statistics**.
-- Values appear within a few seconds. A `--` means there is no value or the control unit does not give it.
-- Clearing fault codes: on **Fault codes**, press the button again until the bin shows (with many codes the next ones
-  come first), press once more to be asked, and the next press confirms.
+| ![Injection](docs/images/screens/injection.png) | ![Fault codes](docs/images/screens/faults.png) |
 
 ## Compatibility
 
-- **First-generation NBT (Next Big Thing) only.** Not for NBT Evo, whatever its version (ID4, ID5 or ID6),
-  and not for CIC or EntryNav.
-- Used on a **BMW F10 with the B47 engine**. The N47 is provided for in the code but has not been tried.
-- Not all values have been compared with a tester (ISTA).
-- Clearing fault codes has not been tried on a car yet.
+- **First-generation NBT (Next Big Thing) only.** Not for NBT Evo (any version), CIC or EntryNav.
+- Tailored to a **BMW F10 with the N55 petrol engine and MEVD172Y DME** (here: 535i xDrive). The identifiers, scales
+  and fault texts come from the MEVD172Y SGBD documentation; they still have to be confirmed on the car.
+- Welcome, Gearbox and the car drawing come from upstream NBTmonitor, which was used on an F10 with a B47 diesel. Their
+  notes are in [apps/dpf/README.md](apps/dpf/README.md).
+- Not all values have been compared with a tester (ISTA). Fault codes are shown read-only.
+- The project is experimental and comes with no warranty. Do not operate the pages while driving.
 
-Where each value comes from and what is not verified: [apps/dpf/README.md](apps/dpf/README.md).
+## Install with the installer
 
-## Install with the .exe
-
-You need a car with the first-generation NBT unit and root SSH access to it, an ENET cable in the OBD port with
-the ignition on, and a Windows PC.
-
-Run **NBTmonitor-Installer.exe**. It walks you through four steps: accept the risk and press **Start**, then
-**Connect**, **Install** and **Restart NBT**. Keep the ignition on for 2 minutes at the first start of the page.
-**Uninstall** removes it; after that, restart the unit and connect again so that the files are deleted.
+You need a first-generation NBT head unit with root SSH access, an ENET cable in the OBD port with the ignition on, and
+a Windows PC. Run the built **NBTmonitor-Installer.exe** and follow the four steps: accept the risk and press **Start**,
+then **Connect**, **Install** and **Restart NBT**. Keep the ignition on for 2 minutes at the first start of the page.
+**Uninstall** removes the app; restart the unit and connect again so that the files are deleted.
 
 ![The installer in four steps: Safety, Connect, Install, Restart](docs/images/installer.png)
 
-And because it is Christmas, the **Let it snow** button does what it says:
-
-![The installer with snow](docs/images/installer-snow.png)
-
-If something does not work, press **Save logs** **before** restarting the unit: a restart deletes the logs.
+If something does not work, press **Save logs** before restarting the unit: a restart deletes the logs.
 
 ## Build from the source code
 
 You need [Python 3](https://www.python.org/) with Pillow, [Node.js 22](https://nodejs.org/) or newer, QNX SDP 6.5 and
-the folder `local/hmi-libs` with `libAppFramework.A.so` and `libCoreFramework.A.so` from the head unit.
-
-Unpack the source code and run these in its folder.
+the folder `local/hmi-libs` with `libAppFramework.A.so` and `libCoreFramework.A.so` from your own head unit. The
+installer and the page library cannot be linked without these two libraries.
 
 ```bash
 npm ci
-```
-
-```bash
 python tools/build/build.py
-```
-
-Start the installer from the source:
-
-```bash
 npm start
 ```
 
-Or make the single file `build/installer/NBTmonitor-Installer.exe`:
+The build writes the payload under `build/payload/`. Start the installer from source with `npm start`, or create the
+single file `build/installer/NBTmonitor-Installer.exe` with:
 
 ```bash
 npm run dist
 ```
 
-## Warning
+The QNX reader and page library contain the PolyForm Noncommercial MOST client. Use and share builds for noncommercial
+purposes only, with the source code and [docs/NOTICE.md](docs/NOTICE.md).
 
-An experimental project. There is no warranty of any kind: it runs inside the car's iDrive and can cause restarts,
-loss of functions or, in the worst case, a unit that needs repair. You install and use it at your own risk. Do not
-operate it while driving.
+## Tests
 
-## License
+On a POSIX host with `g++`, Python 3 with Pillow and a POSIX shell:
 
-NBTmonitor and its installer: © 2026 HUCraft. The terms are in [LICENSE.md](LICENSE.md); the authors
-and components used are in [docs/NOTICE.md](docs/NOTICE.md).
-It may not be sold; if you pass it on, pass on the source code too, with all license files.
+```bash
+tools/test/run_host_tests.sh
+python tools/check/check_rules.py
+npm test
+```
+
+The host suite compiles the page and reader tests on the PC. It does not replace a test on a car or on QNX.
+
+## Credits and license
+
+NBTmonitor and its installer: Copyright (C) 2026 HUCraft, GNU GPL version 3 only. The base platform is by Kamil Bugla
+(Kammelleon); see [docs/NOTICE.md](docs/NOTICE.md) for attribution and the other terms. This unofficial N55 fork keeps
+the same licenses and is not affiliated with BMW AG.

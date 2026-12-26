@@ -1,11 +1,11 @@
 {
   "name": "nbtmonitor",
   "productName": "NBTmonitor",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "license": "GPL-3.0-only",
   "author": "HUCraft",
-  "description": "NBTmonitor: live diagnostics on the first-generation BMW NBT, with its installer",
+  "description": "NBTmonitor N55: live diagnostics for the BMW N55 petrol engine on the first-generation NBT, with its installer",
   "main": "installer/main.js",
   "scripts": {
     "start": "electron .",
@@ -38,7 +38,7 @@
       "package.json",
       "installer/**/*",
       "!installer/tests/**",
-      "docs/images/dpf-monitor.png"
+      "docs/images/screens/injection.png"
     ],
     "extraResources": [
       {
