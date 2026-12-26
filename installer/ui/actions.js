@@ -15,63 +15,63 @@ $('start').addEventListener('click', () => {
 $('connect-form').addEventListener('submit', async event => {
   event.preventDefault();
   const input = { host: $('host').value.trim(), port: Number($('port').value), password: $('password').value };
-  const result = await ask('connect', input, 'Connecting…');
+  const result = await ask('connect', input, 'Connexion…');
   if (!result) return;
   view.connected = true;
   show(result.status);
   go('install');
-  if (result.removal === 'removed') say('Uninstall finished.');
+  if (result.removal === 'removed') say('Désinstallation terminée.');
 });
 
 $('search').addEventListener('click', async () => {
-  const found = await ask('search', null, 'Looking for the unit on the cable…');
-  if (found === null) say('Unit not found. Check the cable and the ignition.', true);
+  const found = await ask('search', null, 'Recherche du boîtier sur le câble…');
+  if (found === null) say('Boîtier introuvable. Vérifiez le câble et le contact.', true);
   if (!found) return;
   $('host').value = found.host;
   $('port').value = found.port;
-  say('Found it at ' + found.host + '.');
+  say('Boîtier trouvé à ' + found.host + '.');
 });
 
 $('install').addEventListener('click', async () => {
   $('bar').hidden = false;
   $('bar').value = 0;
-  const status = await ask('install', null, 'Installing…');
+  const status = await ask('install', null, 'Installation…');
   $('bar').hidden = true;
   if (!status) return;
   show(status);
   go('restart');
-  say('Installed. Now restart the head unit.');
+  say('Installation terminée. Redémarrez maintenant le boîtier NBT.');
 });
 
 $('remove').addEventListener('click', async () => {
-  if (!await confirmed('Uninstall NBTmonitor?', 'The files are deleted after the head unit restarts.')) return;
-  const result = await ask('remove', null, 'Uninstalling…');
+  if (!await confirmed('Désinstaller NBTmonitor ?', 'Les fichiers seront supprimés après le redémarrage du boîtier NBT.')) return;
+  const result = await ask('remove', null, 'Désinstallation…');
   if (!result) return;
   show(result.status);
   refresh();
   if (result.outcome !== 'restart') return;
   go('restart');
-  say('Switched off. Restart the head unit, then connect again to delete the files.');
+  say('Désactivé. Redémarrez le boîtier NBT, puis reconnectez-vous pour supprimer les fichiers.');
 });
 
 $('restart').addEventListener('click', async () => {
-  const text = 'The screen goes dark for a while and the setup disconnects.';
-  if (!await confirmed('Restart the head unit?', text)) return;
+  const text = "L'écran s'éteint un instant et l'installation se déconnecte.";
+  if (!await confirmed('Redémarrer le boîtier NBT ?', text)) return;
   view.working = true;
   refresh();
-  say('Sending the restart…');
+  say('Envoi du redémarrage…');
   const answer = await api.restart();
   view.working = false;
   if (answer.error) { refresh(); say(answer.error, true); }
-  else disconnected('The head unit is restarting. Connect again once it is up.');
+  else disconnected('Le boîtier NBT redémarre. Reconnectez-vous dès qu\'il est de nouveau disponible.');
 });
 
 $('logs').addEventListener('click', async () => {
-  const files = await ask('logs', null, 'Reading the logs…');
+  const files = await ask('logs', null, 'Lecture des journaux…');
   if (!files) return;
-  say('Logs saved. ');
+  say('Journaux enregistrés. ');
   const link = document.createElement('a');
-  link.textContent = 'Show them in the folder';
+  link.textContent = 'Afficher dans le dossier';
   link.addEventListener('click', () => api.showFolder(files[0]));
   $('message').append(link);
 });
@@ -80,7 +80,7 @@ api.onProgress(step => {
   $('bar').value = 100 * step.done / step.total;
   say(step.text + '…');
 });
-api.onLost(() => disconnected('The connection to the head unit was lost.'));
+api.onLost(() => disconnected('La connexion au boîtier NBT a été perdue.'));
 api.build().then(answer => {
   if (answer.error) say(answer.error, true);
   else $('build').textContent = '· version ' + answer.value.version;

@@ -14,8 +14,8 @@ enum Page { welcome_page, engine_page, turbo_page, injection_page, battery_page,
 enum { max_age_ms = 8000, hold_ms = 60000 };
 
 inline const char* title(unsigned page) {
-    static const char* const names[page_count] = {"Welcome", "Engine", "Turbo", "Injection", "Battery", "Gearbox",
-                                                  "Fault Codes"};
+    static const char* const names[page_count] = {"Bienvenue", "Moteur", "Turbo", "Injection", "Batterie",
+                                                  "Boîte de vitesses", "Codes défaut"};
     return names[page];
 }
 

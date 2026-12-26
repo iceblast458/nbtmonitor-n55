@@ -9,7 +9,7 @@ import gearbox_art as gearbox
 HEIGHT, INSET = 42, 16  # a Classic label and the space it leaves left of its text
 ROWS = (48, 100, 152, 204, 256)
 # the first model of each column of the fault table, where it starts on the page and its width
-COLUMNS = ((200, 40, 810), (205, 860, 150))
+COLUMNS = ((200, 40, 800), (205, 832, 180))
 
 
 # model, place on the screen as left, top and width, and the left in split screen, where the fault table is hidden

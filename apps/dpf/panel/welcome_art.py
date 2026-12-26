@@ -10,12 +10,12 @@ from shapes import Pen, fewer_shades
 import car_art
 import icons
 
-HEADLINE = "Live diagnostics for your BMW petrol"
-STEPS = (("Pick a page with the buttons", "on the left."),
-         ("Values need a few seconds.", "A dash means no value."),
-         ("Fault codes: press the button", "again for the next rows."),
-         ("The page picked last is shown", "again on the next visit."))
-PAGES = ("Engine", "Turbo", "Injection", "Battery", "Gearbox", "Faults")
+HEADLINE = "Diagnostic en direct - BMW essence"
+STEPS = (("Choisissez une page avec", "les boutons de gauche."),
+         ("Les valeurs arrivent en", "quelques secondes."),
+         ("Codes défaut : appuyez", "encore pour la suite."),
+         ("La dernière page ouverte", "revient à la prochaine visite."))
+PAGES = ("Moteur", "Turbo", "Injection", "Batterie", "Boîte", "Défauts")
 LINK = "www.tiktok.com/@hucraftro"
 TEXT, LINE = "#dfe4ea", (96, 106, 120, 200)
 
@@ -26,7 +26,7 @@ def write(image, x, baseline, words, size, color=WHITE, weight="Medium", anchor=
 
 def how_to(image):
     write(image, 20, 34, HEADLINE, 30, WHITE, "Bold")
-    write(image, 20, 76, "How to use", 26, AMBER, "Bold")
+    write(image, 20, 76, "Mode d'emploi", 26, AMBER, "Bold")
     for n, lines in enumerate(STEPS):
         top = 87 + 52*n
         dot = Pen(24, 24, "#e2282e")
@@ -55,7 +55,7 @@ def logo(size=66):
 def signature(image):
     ImageDraw.Draw(image).line([(18, 302), (image.width - 18, 302)], LINE, 1)
     image.alpha_composite(logo(), (18, 307))
-    write(image, 96, 329, "Powered by", 22, GRAY)
+    write(image, 96, 329, "Développé par", 22, GRAY)
     write(image, 96, 366, "HUCraft", 37, WHITE, "Bold")
     write(image, min(1006, image.width - 18), 350, LINK, 23, WHITE, "Bold", "rs")
 

@@ -11,7 +11,7 @@
 namespace dpf_page {
 class Texts {
 public:
-    enum { count = text_end - entry_texts, bytes = 80 };
+    enum { count = text_end - entry_texts, bytes = 96 };
     Texts() { clear(); }
     const char* at(unsigned i) const { return text_[i]; }
     static unsigned model(unsigned i) { return entry_texts + i; }
@@ -33,7 +33,7 @@ private:
 
     void rows(const dpf::Faults& faults, unsigned screen) {
         if (!faults.stamp_ms) {
-            snprintf(slot(count_text), bytes, "Reading the fault codes...");
+            snprintf(slot(count_text), bytes, "Lecture des codes défaut...");
             return;
         }
         const unsigned listed = faults.listed();
@@ -41,17 +41,17 @@ private:
         for (unsigned row = 0; row < fault_rows && first + row < listed; ++row) {
             const uint32_t entry = faults.code[first + row];
             const unsigned status = entry & 0xFF;
-            const char* state = status & dpf::fault_failed_now ? "Active" :
-                                status & dpf::fault_confirmed ? "Stored" : "Pending";
+            const char* state = status & dpf::fault_failed_now ? "Actif" :
+                                status & dpf::fault_confirmed ? "Mémorisé" : "En attente";
             snprintf(slot(entry_texts + row), bytes, "%06lX   %s", (unsigned long)(entry >> 8), fault_name(entry >> 8));
             snprintf(slot(state_texts + row), bytes, "%s", state);
         }
-        if (!faults.count) snprintf(slot(count_text), bytes, "No fault codes in the engine control unit");
+        if (!faults.count) snprintf(slot(count_text), bytes, "Aucun code défaut dans le calculateur moteur");
         else if (pages(listed) == 1)
-            snprintf(slot(count_text), bytes, "%u fault code%s in the engine control unit", faults.count,
+            snprintf(slot(count_text), bytes, "%u code%s défaut dans le calculateur moteur", faults.count,
                      faults.count == 1 ? "" : "s");
         else
-            snprintf(slot(count_text), bytes, "%u fault codes, page %u of %u: press the button again", faults.count,
+            snprintf(slot(count_text), bytes, "%u codes défaut, page %u sur %u : appuyez de nouveau", faults.count,
                      first / fault_rows + 1, pages(listed));
     }
 

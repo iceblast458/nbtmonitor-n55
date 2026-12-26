@@ -5,11 +5,11 @@
 const SHT_DYNSYM = 11;
 
 function sectionsOf(data) {
-  if (data.length < 52 || data.toString('latin1', 0, 6) !== '\x7fELF\x01\x01') throw new Error('not a 32-bit ELF file');
+  if (data.length < 52 || data.toString('latin1', 0, 6) !== '\x7fELF\x01\x01') throw new Error('fichier ELF 32 bits attendu');
   const table = data.readUInt32LE(32);
   const size = data.readUInt16LE(46);
   const count = data.readUInt16LE(48);
-  if (!table || size !== 40 || table + count * size > data.length) throw new Error('no section table');
+  if (!table || size !== 40 || table + count * size > data.length) throw new Error('table des sections absente');
   return Array.from({ length: count }, (_, index) => {
     const head = table + index * size;
     const [type, offset, length, link] = [4, 16, 20, 24].map(field => data.readUInt32LE(head + field));
@@ -22,7 +22,7 @@ function symbolsOf(data) {
   const symbols = sections.find(section => section.type === SHT_DYNSYM);
   const strings = symbols && sections[symbols.link];
   if (!strings || symbols.offset + symbols.length > data.length || strings.offset + strings.length > data.length) {
-    throw new Error('no dynamic symbols');
+  throw new Error('symboles dynamiques absents');
   }
   const names = data.subarray(strings.offset, strings.offset + strings.length);
   const needs = new Set();

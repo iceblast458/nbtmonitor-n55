@@ -2,8 +2,8 @@
 
 These rules apply to every file in `apps/` and `platform/`.
 
-Code, comments, documentation and commit messages are written in English, and so are the texts a user reads in the
-installer.
+Code, comments, documentation and commit messages are written in English. The texts a user reads in the iDrive pages
+and the installer are French in this fork.
 
 ## Layout
 

@@ -23,23 +23,23 @@ static dpf::Faults list(unsigned count, uint64_t stamp) {
 static void table() {
     Texts texts;
     texts.compose(faults_page, list(2, 100), 0);
-    assert(!strcmp(texts.at(entry_texts - entry_texts), "140010   Misfire, multiple cylinders: detected"));
-    assert(!strcmp(texts.at(state_texts - entry_texts), "Active"));
-    assert(!strcmp(texts.at(state_texts + 1 - entry_texts), "Stored"));
-    assert(!texts.at(entry_texts + 2 - entry_texts)[0] && strstr(texts.at(count_text - entry_texts), "2 fault codes"));
+    assert(!strcmp(texts.at(entry_texts - entry_texts), "140010   Ratés d'allumage multiples : détectés"));
+    assert(!strcmp(texts.at(state_texts - entry_texts), "Actif"));
+    assert(!strcmp(texts.at(state_texts + 1 - entry_texts), "Mémorisé"));
+    assert(!texts.at(entry_texts + 2 - entry_texts)[0] && strstr(texts.at(count_text - entry_texts), "2 codes défaut"));
     texts.compose(faults_page, list(0, 100), 0);
-    assert(!strcmp(texts.at(count_text - entry_texts), "No fault codes in the engine control unit"));
+    assert(!strcmp(texts.at(count_text - entry_texts), "Aucun code défaut dans le calculateur moteur"));
     // seven codes: the button again shows the last two, and then the first five
     texts.compose(faults_page, list(7, 100), 1);
-    assert(!strcmp(texts.at(entry_texts - entry_texts), "130108   VANOS intake: position not reached"));
+    assert(!strcmp(texts.at(entry_texts - entry_texts), "130108   VANOS admission : pos. non atteinte"));
     assert(!texts.at(entry_texts + 2 - entry_texts)[0]);
-    assert(strstr(texts.at(count_text - entry_texts), "page 2 of 2"));
+    assert(strstr(texts.at(count_text - entry_texts), "page 2 sur 2"));
     texts.compose(faults_page, list(7, 100), 2);
     assert(!strncmp(texts.at(entry_texts - entry_texts), "140010   ", 9));
     assert(sizeof fault_names / sizeof *fault_names == 1378);
-    assert(!strcmp(fault_name(0x021209), "DME, coding: write error"));
-    assert(!strcmp(fault_name(0x128B01), "Pre-cat lambda: unmetered air"));
-    assert(!strcmp(fault_name(0x999999), "No short text for this code"));
+    assert(!strcmp(fault_name(0x021209), "DME, codage : erreur d'écriture"));
+    assert(!strcmp(fault_name(0x128B01), "Lambda avant cat. : air parasite"));
+    assert(!strcmp(fault_name(0x999999), "Pas de libellé court pour ce code"));
 }
 
 // the gearbox page writes a dash until a figure is read, and keeps the sign of a pressure

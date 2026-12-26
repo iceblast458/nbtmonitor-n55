@@ -43,7 +43,7 @@ async function saveLogs(unit, target) {
     saved.push(file);
   }
   if (!saved.length) {
-    throw new UserError('The head unit has no logs yet. Open NBTmonitor in the car and try again.');
+    throw new UserError("Le boîtier NBT n'a pas encore de journaux. Ouvrez NBTmonitor dans la voiture puis réessayez.");
   }
   return saved;
 }

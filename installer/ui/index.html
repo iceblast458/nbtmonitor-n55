@@ -1,87 +1,87 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 <!-- Copyright (C) 2026 HUCraft -->
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 <head>
   <meta charset="utf-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'">
-  <title>NBTmonitor Setup</title>
+  <title>Installation de NBTmonitor N55</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header>
     <img src="../assets/icon.png" alt="">
-    <div class="brand"><h1>NBTmonitor</h1><p>Setup by <b>HUCraft</b> <span id="build"></span></p></div>
-    <button type="button" id="snow" class="quiet" aria-pressed="false">❄ Let it snow</button>
-    <span id="link" class="pill">Not connected</span>
+    <div class="brand"><h1>NBTmonitor N55</h1><p>Installation par <b>HUCraft</b> <span id="build"></span></p></div>
+    <button type="button" id="snow" class="quiet" aria-pressed="false">❄ Faites tomber la neige</button>
+    <span id="link" class="pill">Non connecté</span>
   </header>
 
-  <nav aria-label="Steps">
-    <button type="button" data-step="safety"><i>1</i>Safety</button>
-    <button type="button" data-step="connect"><i>2</i>Connect</button>
-    <button type="button" data-step="install"><i>3</i>Install</button>
-    <button type="button" data-step="restart"><i>4</i>Restart</button>
+  <nav aria-label="Étapes">
+    <button type="button" data-step="safety"><i>1</i>Sécurité</button>
+    <button type="button" data-step="connect"><i>2</i>Connexion</button>
+    <button type="button" data-step="install"><i>3</i>Installation</button>
+    <button type="button" data-step="restart"><i>4</i>Redémarrage</button>
   </nav>
 
   <main>
     <section data-page="safety" class="split">
       <div>
-        <h2>Before you start</h2>
+        <h2>Avant de commencer</h2>
         <ul>
-          <li>ENET cable in the OBD port</li>
-          <li>Ignition on, car standing still</li>
-          <li>First-generation NBT with root SSH access</li>
+          <li>Câble ENET branché sur le port OBD</li>
+          <li>Contact allumé, voiture à l'arrêt</li>
+          <li>NBT de première génération avec accès SSH root</li>
         </ul>
-        <p class="soft">NBTmonitor is experimental software that runs inside the car's iDrive. It can cause restarts,
-          loss of functions or, in the worst case, a unit that a specialist has to repair. There is no warranty of any
-          kind. Do not operate the app while driving.</p>
-        <label class="check"><input type="checkbox" id="accept"> I understand and accept the risk</label>
-        <button type="button" class="main" id="start">Start</button>
+        <p class="soft">NBTmonitor est un logiciel expérimental qui s'exécute dans l'iDrive de la voiture. Il peut provoquer
+          des redémarrages, une perte de fonctions ou, dans le pire des cas, nécessiter la réparation d'un boîtier par
+          un spécialiste. Aucune garantie d'aucune sorte. Ne pas utiliser l'application en conduisant.</p>
+        <label class="check"><input type="checkbox" id="accept"> Je comprends et j'accepte le risque</label>
+        <button type="button" class="main" id="start">Démarrer</button>
       </div>
-      <img src="../../docs/images/screens/injection.png" alt="The Injection page of NBTmonitor N55">
+      <img src="../../docs/images/screens/injection.png" alt="La page Injection de NBTmonitor N55">
     </section>
 
     <section data-page="connect" hidden>
-      <h2>Connect to the head unit</h2>
+      <h2>Connexion au boîtier NBT</h2>
       <form id="connect-form">
-        <label class="grow">Address
+        <label class="grow">Adresse
           <input id="host" value="169.254.199.99" autocomplete="off" spellcheck="false" required></label>
         <label class="port">Port <input id="port" type="number" value="22" min="1" max="65535" required></label>
-        <label class="whole">Root password <input id="password" type="password" autocomplete="off"></label>
-        <button class="main" id="connect">Connect</button>
-        <button type="button" id="search">Find it for me</button>
+        <label class="whole">Mot de passe root <input id="password" type="password" autocomplete="off"></label>
+        <button class="main" id="connect">Se connecter</button>
+        <button type="button" id="search">Rechercher le NBT</button>
       </form>
     </section>
 
     <section data-page="install" hidden>
-      <h2>Install on the head unit</h2>
+      <h2>Installation sur le boîtier NBT</h2>
       <p class="state"><span id="badge" class="pill">—</span> <span id="detail"></span></p>
-      <button type="button" class="main big" id="install" data-needs="link">Install</button>
+      <button type="button" class="main big" id="install" data-needs="link">Installer</button>
       <progress id="bar" max="100" value="0" hidden></progress>
       <div class="row">
-        <button type="button" id="logs" data-needs="link">Save logs</button>
-        <button type="button" class="danger" id="remove">Uninstall</button>
+        <button type="button" id="logs" data-needs="link">Enregistrer les journaux</button>
+        <button type="button" class="danger" id="remove">Désinstaller</button>
       </div>
     </section>
 
     <section data-page="restart" hidden>
-      <h2>Restart the head unit</h2>
-      <p class="soft">The screen goes dark for a while. At the first start, leave the ignition on for 2 minutes.</p>
-      <p>Then open <b>MENU → Vehicle information → NBTmonitor</b>.</p>
-      <button type="button" class="main big" id="restart" data-needs="link">Restart NBT</button>
+      <h2>Redémarrage du boîtier NBT</h2>
+      <p class="soft">L'écran s'éteint un instant. Au premier démarrage, laissez le contact allumé pendant 2 minutes.</p>
+      <p>Ouvrez ensuite <b>MENU → Informations sur le véhicule → NBTmonitor</b>.</p>
+      <button type="button" class="main big" id="restart" data-needs="link">Redémarrer le NBT</button>
     </section>
     <p id="message" role="status"></p>
   </main>
 
-  <footer><span>A HUCraft project. For first-generation NBT only, not NBT Evo.</span>
+  <footer><span>Un projet HUCraft. NBT de première génération uniquement, pas NBT Evo.</span>
     <span>tiktok.com/@hucraftro</span></footer>
 
   <dialog id="ask">
     <h2 id="ask-title"></h2>
     <p id="ask-text"></p>
     <form method="dialog" class="row">
-      <button value="no">Cancel</button>
-      <button class="main" value="yes">Yes</button>
+      <button value="no">Annuler</button>
+      <button class="main" value="yes">Oui</button>
     </form>
   </dialog>
 

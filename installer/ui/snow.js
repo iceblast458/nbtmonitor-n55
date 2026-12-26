@@ -46,7 +46,7 @@ function snow(on) {
   }
   document.body.classList.toggle('winter', on);
   const button = document.getElementById('snow');
-  button.textContent = on ? '❄ Stop the snow' : '❄ Let it snow';
+  button.textContent = on ? '❄ Arrêter la neige' : '❄ Faites tomber la neige';
   button.setAttribute('aria-pressed', String(on));
 }
 

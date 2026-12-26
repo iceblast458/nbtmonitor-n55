@@ -7,13 +7,13 @@ const all = selector => [...document.querySelectorAll(selector)];
 
 const STEPS = ['safety', 'connect', 'install', 'restart'];
 const STATES = {
-  none: ['Not installed', '', 'NBTmonitor is not on the head unit.'],
-  incomplete: ['Incomplete', 'bad', 'A copy was interrupted. Install again.'],
-  waiting: ['Installed', 'wait', 'Restart the head unit to start it.'],
-  trial: ['Checking', 'wait', 'At the first start, leave the ignition on for 2 minutes.'],
-  working: ['Working', 'good', 'Find it in MENU → Vehicle information → NBTmonitor.'],
-  blocked: ['Stopped', 'bad', 'The start-up guard stopped it. Install again.'],
-  removing: ['Uninstalling', 'wait', 'Restart the head unit, then connect again to finish.'],
+  none: ['Non installé', '', "NBTmonitor n'est pas installé sur le boîtier NBT."],
+  incomplete: ['Installation incomplète', 'bad', 'Une copie a été interrompue. Installez de nouveau.'],
+  waiting: ['Installé', 'wait', 'Redémarrez le boîtier NBT pour le démarrer.'],
+  trial: ['Vérification', 'wait', 'Au premier démarrage, laissez le contact allumé pendant 2 minutes.'],
+  working: ['Opérationnel', 'good', 'Ouvrez MENU → Informations sur le véhicule → NBTmonitor.'],
+  blocked: ['Arrêté', 'bad', "Le garde-fou de démarrage l'a arrêté. Installez de nouveau."],
+  removing: ['Désinstallation', 'wait', 'Redémarrez le boîtier NBT, puis reconnectez-vous pour terminer.'],
 };
 const view = { step: 'safety', connected: false, installed: false, working: false };
 
@@ -36,7 +36,7 @@ function refresh() {
   $('remove').disabled = view.working || !view.connected || !view.installed;
   $('connect').disabled = $('search').disabled = view.working;
   $('start').disabled = !$('accept').checked;
-  $('link').textContent = view.connected ? 'Connected' : 'Not connected';
+  $('link').textContent = view.connected ? 'Connecté' : 'Non connecté';
   $('link').className = 'pill' + (view.connected ? ' good' : '');
 }
 
@@ -51,10 +51,10 @@ function show(status) {
   const [title, kind, detail] = STATES[status.state];
   view.installed = status.state !== 'none' && status.state !== 'removing';
   const older = view.installed && status.current === false;
-  $('badge').textContent = older ? 'Update available' : title;
+  $('badge').textContent = older ? 'Mise à jour disponible' : title;
   $('badge').className = 'pill ' + (older ? 'wait' : kind);
-  $('detail').textContent = older ? 'The head unit has a different version from the one in this setup.' : detail;
-  $('install').textContent = !view.installed ? 'Install' : older ? 'Update' : 'Reinstall';
+  $('detail').textContent = older ? "Le boîtier NBT a une autre version que celle de cette installation." : detail;
+  $('install').textContent = !view.installed ? 'Installer' : older ? 'Mettre à jour' : 'Réinstaller';
 }
 
 // every request shows its failure in the same place and keeps the buttons off while it runs

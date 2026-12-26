@@ -46,15 +46,15 @@ function sendReset(gateway, { localAddress, port = 6801, wait = 5000 } = {}) {
       if (message) reject(new UserError(message));
       else resolve();
     };
-    const patience = () => { clearTimeout(timer); timer = setTimeout(() => finish('The gateway did not answer.'), wait); };
+    const patience = () => { clearTimeout(timer); timer = setTimeout(() => finish("La passerelle n'a pas répondu."), wait); };
     const answer = ([first, second, third]) => {
       if (first === 0x51 && second === 0x01) return finish();
       if (first === 0x7F && third === 0x78) return patience();
       if (first === 0x7F && third === 0x21 && ++busy <= 3) return setTimeout(() => socket.write(request), 250);
-      finish('The head unit refused the restart. Hold the volume button for 20 seconds.');
+      finish('Le boîtier NBT a refusé le redémarrage. Maintenez le bouton de volume enfoncé pendant 20 secondes.');
     };
     patience();
-    socket.on('error', error => finish('Cannot talk to the gateway: ' + error.message));
+    socket.on('error', error => finish('Communication impossible avec la passerelle : ' + error.message));
     socket.on('connect', () => socket.write(request));
     socket.on('data', chunk => {
       buffer = Buffer.concat([buffer, chunk]);
@@ -66,7 +66,7 @@ function sendReset(gateway, { localAddress, port = 6801, wait = 5000 } = {}) {
         if (kind === ALIVE_ASKED) socket.write(frame(ALIVE_ANSWER, [TESTER]));
         else if (kind === DIAGNOSTIC && length > 2) answer(body.subarray(2));
       }
-      if (buffer.length >= 6 && buffer.readUInt32BE(0) > 4096) finish('Bad answer from the gateway.');
+      if (buffer.length >= 6 && buffer.readUInt32BE(0) > 4096) finish('Réponse incorrecte de la passerelle.');
     });
   });
 }
@@ -81,12 +81,12 @@ async function forgiveStart(unit) {
 }
 
 async function restart(unit, localAddress, { find = findGateways, send = sendReset } = {}) {
-  if (!localAddress) throw new UserError('The network adapter of the head unit is unknown. Connect again.');
+  if (!localAddress) throw new UserError("L'adaptateur réseau du boîtier NBT est inconnu. Reconnectez-vous.");
   const gateways = await find(localAddress);
   if (!gateways.length) {
-    throw new UserError('The car gateway was not found. Hold the volume button for 20 seconds.');
+    throw new UserError('Passerelle de la voiture introuvable. Maintenez le bouton de volume enfoncé pendant 20 secondes.');
   }
-  if (gateways.length > 1) throw new UserError('More than one car answers on the cable, so no restart was sent.');
+  if (gateways.length > 1) throw new UserError('Plusieurs voitures répondent sur le câble : aucun redémarrage n\'a été envoyé.');
   const putBack = await forgiveStart(unit);
   try {
     await send(gateways[0], { localAddress });

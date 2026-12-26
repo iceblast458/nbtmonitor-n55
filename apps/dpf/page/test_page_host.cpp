@@ -10,7 +10,7 @@
 using namespace sport_page;
 
 static void others() {
-    const char* const titles[] = {"Engine", "Turbo", "Injection", "Battery", "Gearbox"};
+    const char* const titles[] = {"Moteur", "Turbo", "Injection", "Batterie", "Boîte de vitesses"};
     for (unsigned i = 0; i < 5; ++i) {
         open(dpf_page::engine_page + i);
         assert(shows(dpf_page::page_backdrops + 2 * i, titles[i]));
@@ -19,16 +19,16 @@ static void others() {
     }
     // the gearbox writes its figures as texts; the same button again keeps the page
     open(dpf_page::gearbox_page);
-    assert(shows(dpf_page::page_backdrops + 8, "Gearbox"));
+    assert(shows(dpf_page::page_backdrops + 8, "Boîte de vitesses"));
     assert(!strcmp(bmw::labels[dpf_page::clutch_texts], "    --"));
 }
 
 // the fault codes' button only browses the codes: without a list it changes neither the page nor its icon
 static void codes() {
     open(dpf_page::faults_page);
-    assert(shows(dpf_page::faults_backdrop, "Fault Codes") && !bmw::labels[dpf_page::clutch_texts][0]);
+    assert(shows(dpf_page::faults_backdrop, "Codes défaut") && !bmw::labels[dpf_page::clutch_texts][0]);
     assert(bmw::models[dpf_page::faults_button] == dpf_page::faults_icon);
-    assert(!strcmp(bmw::labels[dpf_page::count_text], "Reading the fault codes..."));
+    assert(!strcmp(bmw::labels[dpf_page::count_text], "Lecture des codes défaut..."));
     const unsigned picture = bmw::models[dpf_page::picture];
     for (unsigned i = 0; i < 3; ++i) {
         open(dpf_page::faults_page);
@@ -44,7 +44,7 @@ static void codes() {
 static void welcome(Dpf& screen) {
     press(bmw::refresh);
     bmw::dispatch();
-    assert(shows(dpf_page::welcome_backdrop, "Welcome"));
+    assert(shows(dpf_page::welcome_backdrop, "Bienvenue"));
     assert(bmw::models[dpf_page::moving] == dpf_page::tyre_pictures && !bmw::labels[dpf_page::count_text][0]);
     screen.deliver(dpf_page::Car::doors_feed, "{\"doors\":{\"driver\":1,\"passenger\":0,\"driverRear\":0}}", 0);
     screen.deliver(dpf_page::Car::headlamps, "{\"headlights\":1}", 0);
@@ -110,7 +110,7 @@ int main() {
     bmw::expected = dpf_page::Car::feeds;
     bmw::setFocus(true);
     bmw::dispatch();
-    assert(programs == 1 && !strcmp(bmw::title, "Welcome"));
+    assert(programs == 1 && !strcmp(bmw::title, "Bienvenue"));
     assert(bmw::models[dpf_page::faults_button] == dpf_page::faults_icon);
     others();
     codes();
@@ -121,7 +121,7 @@ int main() {
     bmw::setFocus(true);
     bmw::dispatch();
     bmw::dispatch();
-    assert(shows(dpf_page::faults_backdrop, "Fault Codes") && programs == 2);
+    assert(shows(dpf_page::faults_backdrop, "Codes défaut") && programs == 2);
     welcome(screen);
     hazards();
     page.close();

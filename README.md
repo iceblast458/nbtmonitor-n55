@@ -8,11 +8,13 @@ The pages live on the factory screen under **MENU → Vehicle information → NB
 left in the car.
 
 > **Status:** the C++ and panel host tests and the source-rule checks pass, and the QNX reader, page library and
-> Windows installer were built on 26 December 2026. The installer unit suite passes 14 of 16 checks under MSYS2; the
-> other two expect POSIX execute bits and symlink creation, which this Windows session does not provide. The page
-> library was linked against link-only stubs carrying the exact framework symbols of the upstream v1.0 release because
-> the real head-unit libraries are not on this PC. **This N55 build has not been run on QNX or on a car**; read
-> [What is not verified](apps/dpf/README.md#what-is-not-verified) before using it.
+> Windows installer were built on 26 December 2026. The iDrive pages and installer are in French; all 1378 fault
+> labels were reviewed and rewritten as concise French forms (see the
+> [French review report](docs/review/revue-libelles-defauts-n55.html)). The installer unit suite passes 14 of 16 checks
+> under MSYS2; the other two expect POSIX execute bits and symlink creation, which this Windows session does not
+> provide. The page library was linked against link-only stubs carrying the exact framework symbols of the upstream
+> v1.0 release because the real head-unit libraries are not on this PC. **This N55 build has not been run on QNX or on
+> a car**; read [What is not verified](apps/dpf/README.md#what-is-not-verified) before using it.
 
 ![Injection page](docs/images/screens/injection.png)
 
@@ -29,7 +31,7 @@ page is read-only: the clearing service has been removed from both the page and 
 | **Injection** | injected quantity, fuel consumption in l/h, rail pressure, lambda, rail target, fuel temperature, and the six cylinders' roughness |
 | **Battery** | state of charge, voltage, current, battery and outside temperature, alternator current |
 | **Gearbox** | fill pressures and rapid fill times of clutches A to E (8-speed automatic) |
-| **Fault codes** | the engine control unit's stored codes, five at a time, with an English short text and status |
+| **Fault codes** | the engine control unit's stored codes, five at a time, with a concise French short text and status |
 
 The **DPF** and **Statistics** pages of the diesel app are gone, because an N55 has no particulate filter. The toolbar
 therefore has seven buttons. Pressing **Fault codes** again shows the next five codes and wraps around.
@@ -50,9 +52,10 @@ therefore has seven buttons. Pressing **Fault codes** again shows the next five 
 - **Six-cylinder petrol Injection page.** Laufunruhe `4A30`–`4A35` is shown for cylinders 1 to 6 in 1/s², lambda in
   the fifth card, consumption read directly from the DME instead of the removed four-cylinder diesel formula. The page
   has a new six-injector rail picture.
-- **Read-only fault codes.** 1378 codes of the MEVD172Y `FORTTEXTE` table have an English short text. The confirmation
+- **Read-only fault codes.** 1378 codes of the MEVD172Y `FORTTEXTE` table have a French short text. The confirmation
   dialog, bin icon, `14 FF FF FF` request and `/fs/ram3/dpf-clear` file are removed. Nothing in this app can erase a
-  fault memory.
+  fault memory. The French short texts are concise on-screen forms with the complete reviewed French wording in the
+  [review report](docs/review/revue-libelles-defauts-n55.html).
 - **Host tests and previews** cover the new six-cylinder page, the 64-bit demand mask, the read-only fault page and the
   generated images. `tools/check/check_rules.py` reports no problems.
 

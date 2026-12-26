@@ -14,12 +14,12 @@ let busy = false;
 // one job at a time: two that write to the head unit at once would undo each other
 function handle(name, job) {
   ipcMain.handle(name, async (_event, input) => {
-    if (busy) return { error: 'Still working on the previous operation.' };
+    if (busy) return { error: "L'opération précédente est encore en cours." };
     busy = true;
     try {
       return { value: await job(input) };
     } catch (error) {
-      return { error: error instanceof UserError ? error.message : 'Unexpected error: ' + error.message };
+      return { error: error instanceof UserError ? error.message : 'Erreur inattendue : ' + error.message };
     } finally {
       busy = false;
     }
@@ -28,14 +28,14 @@ function handle(name, job) {
 
 async function chooseFolder() {
   const stamp = new Date().toISOString().slice(0, 16).replace(/[T:]/g, '-');
-  const chosen = await dialog.showOpenDialog(window, { title: 'Where should the logs be saved?',
+  const chosen = await dialog.showOpenDialog(window, { title: 'Où enregistrer les journaux ?',
     defaultPath: app.getPath('desktop'), properties: ['openDirectory', 'createDirectory'] });
   return chosen.canceled ? null : join(chosen.filePaths[0], 'NBTmonitor-logs-' + stamp);
 }
 
 function open() {
   window = new BrowserWindow({ width: 920, height: 740, minWidth: 780, minHeight: 700, backgroundColor: '#eef0f4',
-    title: 'NBTmonitor Setup', icon: join(__dirname, 'assets', 'icon.png'), autoHideMenuBar: true,
+    title: 'Installation de NBTmonitor N55', icon: join(__dirname, 'assets', 'icon.png'), autoHideMenuBar: true,
     webPreferences: { preload: join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true } });
   window.removeMenu();
   // the window shows only its own page

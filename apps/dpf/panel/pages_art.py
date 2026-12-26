@@ -18,18 +18,18 @@ HERE = Path(__file__).resolve().parent / "renders"
 MODELS = ((39, 2, True), (42, 2, True), (45, 4, False), (49, 3, False), (52, 3, False), (55, 4, False))
 DEGREES = "\u00b0C"
 CARDS = {
-    "engine": (("Coolant temperature", icons.coolant, DEGREES), ("Fuel temperature", icons.fuel, DEGREES),
-               ("Engine speed", icons.speed, "rpm"), ("Oil pressure", gauge, "bar"),
-               ("Oil pressure target", icons.target, "bar"), ("Oil level", icons.level, "mm")),
-    "turbo": (("Boost target", icons.target, "bar"), ("Turbo speed", icons.wheel, "krpm"),
-              ("Air mass", icons.air, "kg/h"), ("Intake air temperature", icons.intake, DEGREES),
-              ("Charge air temperature", thermometer, DEGREES), ("Ambient pressure", icons.weather, "mbar")),
-    "injectors": (("Injected quantity", icons.drop, "mg"), ("Fuel consumption", icons.fuel, "l/h"),
-                  ("Rail pressure", gauge, "bar"), ("Fuel temperature", thermometer, DEGREES),
-                  ("Lambda", icons.lambda_, ""), ("Rail pressure target", icons.target, "bar")),
-    "battery": (("Voltage", power.bolt, "V"), ("Battery temperature", thermometer, DEGREES),
-                ("Current", power.ampere, "A"), ("Alternator current", power.alternator, "A"),
-                ("Voltage at engine", power.chip, "V"), ("Outside temperature", icons.weather, DEGREES))}
+    "engine": (("Temp. liquide refroid.", icons.coolant, DEGREES), ("Température carburant", icons.fuel, DEGREES),
+               ("Régime moteur", icons.speed, "tr/min"), ("Pression d'huile", gauge, "bar"),
+               ("Pression d'huile cible", icons.target, "bar"), ("Niveau d'huile", icons.level, "mm")),
+    "turbo": (("Pression turbo cible", icons.target, "bar"), ("Vitesse turbo", icons.wheel, "ktr/min"),
+              ("Débit d'air massique", icons.air, "kg/h"), ("Temp. air d'admission", icons.intake, DEGREES),
+              ("Temp. air de suralim.", thermometer, DEGREES), ("Pression ambiante", icons.weather, "mbar")),
+    "injectors": (("Quantité injectée", icons.drop, "mg"), ("Consommation carburant", icons.fuel, "l/h"),
+                  ("Pression rail", gauge, "bar"), ("Température carburant", thermometer, DEGREES),
+                  ("Lambda", icons.lambda_, ""), ("Pression rail cible", icons.target, "bar")),
+    "battery": (("Tension batterie", power.bolt, "V"), ("Température batterie", thermometer, DEGREES),
+                ("Courant", power.ampere, "A"), ("Courant alternateur", power.alternator, "A"),
+                ("Tension moteur", power.chip, "V"), ("Température extérieure", icons.weather, DEGREES))}
 PAGES = (*CARDS, "gearbox")
 # wide cards whose value has no tenths: the further cell holds a plain digit and the unit moves up to it
 CLOSE = {"engine": (0, 1), "turbo": (0, 1), "battery": (1,)}
@@ -38,7 +38,7 @@ CENTRES = {"engine": (512, 103), "turbo": (505, 102), "injectors": (512, 116), "
            "gearbox": (512, 170)}
 SCALES = {"engine": 0.78, "turbo": 0.76}  # these two are drawn smaller, to end above the value under them
 UNIT_AT = (497, 250)  # right of the three cells of the value under the picture
-VALUES = {"engine": (DEGREES, 30, "Oil"), "turbo": ("bar", 30, "Boost"), "battery": ("%", 36, "Charge")}
+VALUES = {"engine": (DEGREES, 30, "Huile"), "turbo": ("bar", 30, "Suralimentation"), "battery": ("%", 36, "Charge")}
 TIPS = (327, 401, 475, 549, 623, 697)  # the middle of each cylinder's box, under its injector
 # the corners of the battery's window, clockwise from the top left, and the slot of its filling
 WINDOW = ((468.2, 112.8), (627.1, 99.2), (626.3, 146.2), (468.8, 161.8))

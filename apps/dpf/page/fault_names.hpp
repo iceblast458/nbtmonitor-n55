@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// English short texts for the fault codes of the MEVD172Y engine control unit
+// Concise French short texts for the fault codes of the MEVD172Y engine control unit
 #ifndef APPS_DPF_PAGE_FAULT_NAMES_HPP
 #define APPS_DPF_PAGE_FAULT_NAMES_HPP
 
@@ -29,7 +29,7 @@ inline const char* fault_name(unsigned long code) {
         else if (fault_names[middle].code > code) last = middle;
         else return fault_names[middle].text;
     }
-    return "No short text for this code";
+    return "Pas de libellé court pour ce code";
 }
 }
 #endif

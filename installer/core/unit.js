@@ -14,13 +14,13 @@ class Unit {
 
   async run(command, options) {
     const { code, out, err } = await this.session.run(command, options);
-    if (code !== 0) throw new UserError(`A command failed on the head unit (${code}): ${command}\n${err}`);
+    if (code !== 0) throw new UserError(`Une commande a échoué sur le boîtier NBT (${code}) : ${command}\n${err}`);
     return out;
   }
 
   async is(flag, path) {
     const { code } = await this.session.run(`test ${flag} '${path}'`);
-    if (code !== 0 && code !== 1) throw new UserError('Cannot check on the head unit: ' + path);
+    if (code !== 0 && code !== 1) throw new UserError('Vérification impossible sur le boîtier NBT : ' + path);
     return code === 0;
   }
 
@@ -44,7 +44,7 @@ class Unit {
     const back = await this.run(`cat '${aside}'`, { seconds: 120 });
     if (!back.equals(data)) {
       await this.remove(aside);
-      throw new UserError('The copy did not arrive whole: ' + path);
+      throw new UserError("La copie n'est pas arrivée complète : " + path);
     }
     await this.run(`chmod ${mode} '${aside}' && mv '${aside}' '${path}'`);
   }
@@ -63,12 +63,12 @@ class Unit {
   // a whole file of the head unit, such as one of its libraries, proven complete by its checksum
   async fetch(path) {
     const expected = await this.checksum(path);
-    if (!expected || expected.size > LARGE) throw new UserError('Cannot read from the head unit: ' + path);
+    if (!expected || expected.size > LARGE) throw new UserError('Lecture impossible depuis le boîtier NBT : ' + path);
     for (let attempt = 0; attempt < 3; attempt += 1) {
       const data = await this.run(`cat '${path}'`, { seconds: 300, limit: LARGE });
       if (data.length === expected.size && cksum(data) === expected.crc) return data;
     }
-    throw new UserError('The file did not arrive whole from the head unit: ' + path);
+    throw new UserError("Le fichier n'est pas arrivé complet depuis le boîtier NBT : " + path);
   }
 
   // a log, or nothing when there is none; a link in its place is not followed

@@ -12,7 +12,7 @@ authors and terms.
 ## N55 fork modifications
 
 This unofficial fork changes the application for the BMW N55 petrol engine (MEVD172Y DME). The changes are released
-under the same GPL-3.0-only terms as NBTmonitor. The English fault-code short texts are derived from the `FORTTEXTE`
+under the same GPL-3.0-only terms as NBTmonitor. The French fault-code short texts are derived from the `FORTTEXTE`
 table in the EdiabasX documentation of the MEVD172Y SGBD; consult ISTA for the complete fault description. The
 six-injector picture adapts the original injector render. No BMW software or head-unit library is included.
 
