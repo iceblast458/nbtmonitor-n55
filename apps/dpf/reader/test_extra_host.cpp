@@ -29,7 +29,7 @@ void testTyres() {
     assert(std::string(s.event().error) == "out-of-range");
     // a reply of the engine unit is never taken for one of the tyre unit
     assert(s.queue(dpf::tyre_metrics, 3000) && s.begin(dpf::tyre_metrics, 3000));
-    const std::vector<uint8_t> foreign = reply(table.at[dpf::soot], 1861);
+    const std::vector<uint8_t> foreign = reply(table.at[dpf::rpm], 9000);
     s.receive(&foreign[0], foreign.size(), 3010);
     s.sent(true, 3020);
     assert(!s.take(out, 3030));
@@ -40,19 +40,19 @@ void testSilentTyres() {
     Table table = direct();
     Session s(table);
     Samples out;
-    const dpf::mask_t both = dpf::bit(dpf::soot) | dpf::tyre_metrics;
+    const dpf::mask_t both = dpf::bit(dpf::rpm) | dpf::tyre_metrics;
     long long time = 1000;
     for (unsigned silent = 0; silent < kTyreTries; time += 3000) {
         assert(s.queue(both, time) && s.begin(both, time));
         const bool tyre = address(s.spec().did) == kTyreEcu;
-        const std::vector<uint8_t> frame = reply(table.at[dpf::soot], 1861);
+        const std::vector<uint8_t> frame = reply(table.at[dpf::rpm], 9000);
         if (!tyre) s.receive(&frame[0], frame.size(), time + 30);
         s.sent(true, time + 45);
         assert(s.check(time + kReplyMs) && s.take(out, time + kReplyMs) && s.status() == kOk);
         silent += tyre;
     }
     for (unsigned i = 0; i < 8; ++i, time += 1000) {
-        assert(read(s, out, reply(table.at[dpf::soot], 1861), time, both) && s.event().id == 0x44BE);
+        assert(read(s, out, reply(table.at[dpf::rpm], 9000), time, both) && s.event().id == 0x4807);
     }
     assert(!s.queue(dpf::tyre_metrics, time) && s.queue(dpf::tyre_metrics, time + kTyrePauseMs));
 }
@@ -66,7 +66,7 @@ void testFaults() {
     assert(out.faults.code[0] == 0x2457002F && out.faults.code[1] == 0x2458002F);
     assert(!s.queue(codes, 2000));
     // the pause is the codes' own: another page's values are asked at once
-    assert(s.queue(dpf::bit(dpf::soot), 2000));
+    assert(s.queue(dpf::bit(dpf::rpm), 2000));
     Session again(table);
     assert(read(again, out, reply(table.at[dpf::fault_count], 2), 1000, codes));
     assert(!again.queue(codes, 2000) && again.queue(codes, 1050 + kFaultsMs + 1));

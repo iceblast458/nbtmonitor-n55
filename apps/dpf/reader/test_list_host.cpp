@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // the engine unit's list: its requests, the bytes a B47 sent for the values of the pages, and what is done
 #include "apps/dpf/reader/test_list_host.hpp"
+#include "apps/dpf/reader/test_diesel_host.hpp"
 
 namespace {
 using namespace list_test;
@@ -20,7 +21,7 @@ void testFrames() {
 
 // the engine page: seven values in two lists, filled once, then each read over and over in one request
 void testEngine() {
-    Table table;
+    Table table = diesel(true);
     Unit unit;
     Run run(table, unit);
     run.until(engine, 6);
@@ -34,7 +35,7 @@ void testEngine() {
 
 // the other pages, each with the bytes of the car: a new set of values fills the lists anew
 void testPages() {
-    Table table;
+    Table table = diesel(true);
     Unit unit;
     Run run(table, unit);
     run.until(turbo, 2);
@@ -64,7 +65,7 @@ void testSmaller() {
     units[1].room = 3;
     units[2].appends = false;
     for (unsigned i = 0; i < 3; ++i) {
-        Table table;
+        Table table = diesel(true);
         Run run(table, units[i]);
         run.until(engine, 16);
         assert(run.out.at[dpf::rpm].value == 778 && run.out.at[dpf::coolant].value == 97);
@@ -75,7 +76,7 @@ void testSmaller() {
 
 // a unit without such lists, like an older one: every value by itself as before
 void testNoList() {
-    Table table;
+    Table table = diesel(true);
     Unit unit;
     unit.lists = false;
     Run run(table, unit);
@@ -85,7 +86,7 @@ void testNoList() {
 
 // the unit forgets the list, as after the ignition: it is filled again
 void testForgotten() {
-    Table table;
+    Table table = diesel(true);
     Unit unit;
     Run run(table, unit);
     run.until(engine, 2);
@@ -97,7 +98,7 @@ void testForgotten() {
 
 // the filter's page is read through the lists as well; a unit that refuses those in them is asked one by one
 void testFilter() {
-    Table table;
+    Table table = diesel(true);
     Unit listing, single;
     single.filter_listed = false;
     Run one(table, listing), each(table, single);
@@ -111,7 +112,7 @@ void testFilter() {
 
 // a unit that refuses the filter's values until its extended session was asked for, as the car did at first
 void testLocked() {
-    Table table;
+    Table table = diesel(true);
     Unit unit;
     unit.locked = true;
     Run run(table, unit);

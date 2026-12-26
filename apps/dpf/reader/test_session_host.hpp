@@ -58,12 +58,12 @@ inline std::vector<uint8_t> reply(const Spec& spec, unsigned long raw) {
 const uint8_t denied[] = {0xF0, 0x63, 0x71, 1, 0x0F, 0x0B, 0x12, 0, 3, 0x7F, 0x22, 0x31};
 const uint8_t refused[] = {0xF0, 0x63, 0x7F, 0x31, 0x22}, pending[] = {0xF0, 0x63, 0x7F, 0x31, 0x78};
 
-// a raw value inside the plausible range of every default metric
-inline unsigned long plausible(unsigned metric) {
+// a raw value inside the plausible range of every metric of the table, the default one unless given
+inline unsigned long plausible(unsigned metric, const Table& table = Table()) {
     if (metric == dpf::cabin_light) return 1;
     if (metric >= dpf::metric_other) return metric == dpf::fault_count ? 2 : 2300;
     if (metric >= dpf::metric_engine) {
-        const Spec spec = Table().at[metric];
+        const Spec& spec = table.at[metric];
         return (unsigned long)(((spec.low + spec.high) / 2.0 - spec.add) / spec.mul);
     }
     if (metric == dpf::regen_wanted || metric == dpf::regen_locked || metric == dpf::regen_status) return 1;

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // values are read at once; only when every one of them is refused is the extended session asked for
-#include "apps/dpf/reader/test_session_host.hpp"
+#include "apps/dpf/reader/test_diesel_host.hpp"
 
 namespace {
 using namespace session_test;
@@ -14,7 +14,7 @@ std::vector<uint8_t> answer(unsigned did) {
         const uint8_t session[] = {0xF0, 0x63, 0x71, 1, 0x0F, 0x0B, 0x12, 0, 6, 0x50, uint8_t(did), 0, 0x32, 1, 0xF4};
         return std::vector<uint8_t>(session, session + sizeof session);
     }
-    Spec spec = Table().at[dpf::soot];
+    Spec spec = diesel().at[dpf::soot];
     spec.did = did;
     return reply(spec, 7);
 }
@@ -33,7 +33,7 @@ void steps(Session& s, Samples& out, long long time) {
 
 // a car that answers in its default session is never asked for another one, and the first read is a value
 void testAtOnce() {
-    Table table = direct();
+    Table table = diesel();
     Session s(table);
     Samples out;
     assert(s.queue(soot, 0) && !s.event().wake && s.event().id == 0x44BE);
@@ -46,7 +46,7 @@ void testAtOnce() {
 
 // refused: the steps follow at once, then the values are asked again from the first identifier
 void testWake() {
-    Table table = direct();
+    Table table = diesel();
     Session s(table);
     Samples out;
     refuse(s, out, 1000);
@@ -60,7 +60,7 @@ void testWake() {
 
 // refused again and again: three rounds with a pause between them, afterwards only the values are asked
 void testRounds() {
-    Table table = direct();
+    Table table = diesel();
     Session s(table);
     Samples out;
     refuse(s, out, 1000);
@@ -79,7 +79,7 @@ void testRounds() {
 
 // one value refused while the others answer is asked again after a while, without any session
 void testAgain() {
-    Table table = direct();
+    Table table = diesel();
     Session s(table);
     Samples out;
     const unsigned two = dpf::bit(dpf::soot) | dpf::bit(dpf::ash);
@@ -92,7 +92,7 @@ void testAgain() {
 
 // the state of a regeneration may still answer when the values are refused: the session is asked for all the same
 void testStatus() {
-    Table table = direct();
+    Table table = diesel();
     Session s(table);
     Samples out;
     const dpf::mask_t two = soot | dpf::bit(dpf::regen_status);
@@ -115,12 +115,12 @@ void testFrames() {
     assert(decode(step, no, sizeof no, out) == kDenied && out.nrc == 0x22);
     const std::vector<uint8_t> wrong = answer(kDefault);
     assert(late(kExtended, &wrong[0], wrong.size()) && !late(kExtended, &yes[0], yes.size()));
-    assert(!late(kExtended, no, sizeof no) && late(0x44BE, &yes[0], yes.size()));
+    assert(!late(kExtended, no, sizeof no) && late(0x4807, &yes[0], yes.size()));
 }
 
 // the page leaves while a step is out: it is dropped and asked again; a step without an answer is passed over
 void testLeave() {
-    Table table = direct();
+    Table table = diesel();
     Session s(table);
     Samples out;
     refuse(s, out, 1000);

@@ -16,8 +16,8 @@ enum { kEngineEcu = 0x12, kGearEcu = 0x18, kTyreEcu = 0x20, kBodyEcu = 0x72 };
 inline unsigned kind(unsigned did) { return (did >> 16) & 0xFF; }
 inline unsigned address(unsigned did) { return did >> 24 ? did >> 24 : unsigned(kEngineEcu); }
 
-// the session in use (F186) and the soot under both identifiers show in the log what the extended session changed
-static const unsigned kWake[] = {kExtended, 0xF186, 0x44BE, 0x03EA, kDefault, 0xF186};
+// the session in use (F186) and the engine speed show in the log what the extended session changed
+static const unsigned kWake[] = {kExtended, 0xF186, 0x4807, kDefault, 0xF186};
 enum { kWakes = sizeof kWake / sizeof *kWake, kRounds = 3, kDataBytes = 180 };  // a whole list of fault codes
 }
 #endif

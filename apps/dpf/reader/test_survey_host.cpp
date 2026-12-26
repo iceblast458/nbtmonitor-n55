@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // the survey waits for the values to answer, takes every other read and never disturbs those of the page
-#include "apps/dpf/reader/test_session_host.hpp"
+#include "apps/dpf/reader/test_diesel_host.hpp"
 
 namespace {
 using namespace session_test;
@@ -10,14 +10,14 @@ const unsigned soot = dpf::bit(dpf::soot);
 
 // the positive reply to a survey read: two bytes of data, or a list without codes
 std::vector<uint8_t> answer(unsigned did) {
-    Spec spec = Table().at[dpf::soot];
+    Spec spec = diesel().at[dpf::soot];
     spec.did = did;
     return reply(spec, kind(did) == kFaultList ? 0 : 0x1234);
 }
 
 // nothing but the values is asked before one of them answers, and nothing at all when the survey was done
 void testStart() {
-    Table table = direct();
+    Table table = diesel();
     Session s(table), done(table);
     s.survey(true);
     done.survey(false);
@@ -31,7 +31,7 @@ void testStart() {
 
 // one value, one survey read, and so on to the end; every kind of bad answer is passed over without counting
 void testRun() {
-    Table table = direct();
+    Table table = diesel();
     Session s(table);
     s.survey(true);
     Samples out;
@@ -54,7 +54,7 @@ void testRun() {
 // the request for a regeneration may answer where the filter's values are refused: the session is asked for all
 // the same, for its three rounds only, and the survey starts after the last one
 void testGivenUp() {
-    Table table = direct();
+    Table table = diesel();
     Session s(table);
     s.survey(true);
     Samples out;
@@ -77,7 +77,7 @@ void testGivenUp() {
 
 // a survey read without an answer is passed over; one the page left during is asked again
 void testLeave() {
-    Table table = direct();
+    Table table = diesel();
     Session s(table);
     s.survey(true);
     Samples out;

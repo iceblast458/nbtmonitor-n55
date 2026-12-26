@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // until a reading of the filter answers, its six are asked alone, however many values the page shows
-#include "apps/dpf/reader/test_session_host.hpp"
+#include "apps/dpf/reader/test_diesel_host.hpp"
 
 namespace {
 using namespace session_test;
@@ -32,7 +32,7 @@ long long unlock(Session& s, Samples& out, long long time, long long pause, dpf:
 
 // replies so slow that a round takes longer than the pause after which refused values are asked again
 void testSlow() {
-    Table table = direct();
+    Table table = diesel();
     Session s(table);
     Samples out;
     const long long pause = 1500, time = unlock(s, out, 1000, pause, welcome);
@@ -43,7 +43,7 @@ void testSlow() {
 
 // the engine's page opened first: the same run of requests, then its own values
 void testOtherPage() {
-    Table table = direct();
+    Table table = diesel();
     Session s(table);
     Samples out;
     const long long time = unlock(s, out, 1000, 200, engine);
@@ -53,7 +53,7 @@ void testOtherPage() {
 
 // a car that never answers the filter's values: after three rounds the page's own values are asked
 void testNever() {
-    Table table = direct();
+    Table table = diesel();
     Session s(table);
     Samples out;
     unsigned others = 0, sessions = 0;

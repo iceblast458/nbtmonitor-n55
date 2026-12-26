@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // the values of the other pages: another width is not an error, and their refusal never asks for a session
-#include "apps/dpf/reader/test_session_host.hpp"
+#include "apps/dpf/reader/test_diesel_host.hpp"
 #include <string>
 
 namespace {
@@ -11,7 +11,7 @@ const dpf::mask_t engine = dpf::bit(dpf::rpm) | dpf::bit(dpf::coolant);
 
 // the value in one byte more than the table says: left out, logged with the reply, and the session goes on
 void testWidth() {
-    Table table = direct();
+    Table table = diesel();
     Session s(table);
     Samples out;
     Spec wide = table.at[dpf::rpm];
@@ -26,7 +26,7 @@ void testWidth() {
 
 // after the filter answered, a page whose values are all refused waits and asks again, without a session
 void testRefusedPage() {
-    Table table = direct();
+    Table table = diesel();
     Session s(table);
     Samples out;
     assert(read(s, out, reply(table.at[dpf::soot], 1861), 1000, dpf::bit(dpf::soot)));
@@ -37,7 +37,7 @@ void testRefusedPage() {
 
 // nothing has answered yet: whatever the page, the filter's six are asked first, then the extended session
 void testNothingYet() {
-    Table table = direct();
+    Table table = diesel();
     Session s(table);
     Samples out;
     for (unsigned i = 0; i < 12; ++i) {
@@ -49,7 +49,7 @@ void testNothingYet() {
 
 // every value of the table is scaled into its plausible range, and the corrections keep their sign
 void testScales() {
-    Table table = direct();
+    Table table = diesel();
     assert(table.readable() == (dpf::all_metrics & ~(kFollowers | kDerived)));
     Reading out;
     const std::vector<uint8_t> high = reply(table.at[dpf::corr_1], 0x807E);

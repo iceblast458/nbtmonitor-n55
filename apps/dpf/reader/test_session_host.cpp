@@ -13,7 +13,7 @@ void testRound() {
     Samples out;
     char line[dpf::record_bytes];
     for (unsigned i = 0; i < dpf::metric_count; ++i) {
-        if (!asked(i)) continue;
+        if (!asked(i) || !table.at[i].did) continue;
         const long long time = turn(i);
         assert(s.queue(all, time) && s.metric() == i && s.begin(all, time));
         assert(!s.queue(all, time) && !s.begin(all, time));
@@ -24,10 +24,11 @@ void testRound() {
         assert(s.take(out, time + 50) && out.at[i].stamp_ms == uint64_t(time + 30));
         assert(!s.queue(all, time + 150) && s.status() == kOk);
     }
-    assert(s.metric() == 0 && s.queue(all, 1000 * (dpf::metric_count + 4)));  // the fault codes rest longer
-    assert(out.format(line, sizeof line) > 0 && !strncmp(line, "D1 1030 ", 8));
+    assert(s.metric() == 0 && s.queue(all, 1000 * (dpf::metric_count + 4)));
+    assert(out.format(line, sizeof line) > 0 && !strncmp(line, "D1 0 0 0 0 0 ", 13));
     dpf::Sample back[dpf::metric_count];
-    assert(dpf::parse_record(line, back) && back[0].value == 458);
+    assert(dpf::parse_record(line, back) && back[dpf::rpm].value == 4000);
+    assert(back[dpf::rpm].stamp_ms == uint64_t(turn(dpf::rpm) + 30));
 }
 
 // a table that asks one identifier per value
@@ -41,50 +42,51 @@ void testSkips() {
     const Table table = single();
     Session s(table);
     Samples out;
-    assert(read(s, out, reply(table.at[dpf::soot], 1861), 1000) && out.at[dpf::soot].stamp_ms);
+    assert(read(s, out, reply(table.at[dpf::rpm], plausible(dpf::rpm)), 1000) && out.at[dpf::rpm].stamp_ms);
     std::vector<uint8_t> bad(denied, denied + sizeof denied);
-    assert(read(s, out, bad, 2000) && !out.at[dpf::ash].stamp_ms && s.event().error);
+    assert(read(s, out, bad, 2000) && !out.at[dpf::coolant].stamp_ms && s.event().error);
     assert(s.status() == kOk && s.event().nrc == 0x31);
-    for (unsigned i = 2; i < dpf::metric_count; ++i)
-        if (asked(i)) assert(read(s, out, reply(table.at[i], plausible(i)), turn(i)));
+    for (unsigned i = dpf::fuel_temp; i < dpf::metric_count; ++i)
+        if (asked(i) && table.at[i].did) assert(read(s, out, reply(table.at[i], plausible(i)), turn(i)));
     assert(s.queue(all, 99000) && s.metric() == dpf::cabin_light);  // old by now, it goes ahead of its turn
     s.restrictTo(0);
     assert(!s.begin(all, 99000));
     Session ranged(table);
-    assert(read(ranged, out, reply(table.at[dpf::soot], 0xFFFF), 5000) && !out.at[dpf::soot].stamp_ms);
+    assert(read(ranged, out, reply(table.at[dpf::rpm], 0xFFFF), 5000) && !out.at[dpf::rpm].stamp_ms);
     assert(ranged.event().error && ranged.status() == kOk);
-    Session only_ash(table);
-    assert(read(only_ash, out, reply(table.at[dpf::soot], 1861), 500) && !only_ash.queue(0, 1000));
-    assert(only_ash.queue(dpf::bit(dpf::ash), 1000) && only_ash.metric() == dpf::ash);
+    Session only(table);
+    assert(read(only, out, reply(table.at[dpf::rpm], plausible(dpf::rpm)), 500) && !only.queue(0, 1000));
+    assert(only.queue(dpf::bit(dpf::coolant), 1000) && only.metric() == dpf::coolant);
     Table partial = direct();
-    partial.at[dpf::soot].did = 0;
+    partial.at[dpf::rpm].did = 0;
     Session off(partial);
-    assert(!off.queue(dpf::bit(dpf::soot), 1000) && off.queue(all, 1000) && off.metric() == dpf::ash);
+    assert(!off.queue(dpf::bit(dpf::rpm), 1000) && off.queue(all, 1000) && off.metric() == dpf::coolant);
 }
 
 // an answer that cannot be used leaves the reading out and the session goes on; a failed send or link ends it
 void testStops() {
     Table table = direct();
-    const std::vector<uint8_t> soot = reply(table.at[dpf::soot], 1861), ash = reply(table.at[dpf::ash], 46);
+    const std::vector<uint8_t> speed = reply(table.at[dpf::rpm], plausible(dpf::rpm));
+    const std::vector<uint8_t> temp = reply(table.at[dpf::coolant], plausible(dpf::coolant));
     Session base(table);
     assert(base.queue(all, 1000) && base.begin(all, 1000));
     Session hu(base), timeout(base), blocked(base), twice(base), wait(base), failed(base), junk(base), other(base);
     Samples out;
     hu.receive(refused, sizeof refused, 1100);
     assert(hu.status() == kOk && std::string(hu.event().error) == "hu-nrc" && hu.event().nrc == 0x22);
-    junk.receive(&soot[0], 6, 1100);
+    junk.receive(&speed[0], 6, 1100);
     assert(junk.status() == kOk && std::string(junk.event().error) == "bad-reply" && junk.event().size == 6);
     timeout.sent(true, 1010);
     assert(timeout.check(2999) && !timeout.event().error && timeout.check(3000));
     assert(std::string(timeout.event().error) == "timeout" && timeout.take(out, 3000));
-    blocked.receive(&soot[0], soot.size(), 1100);
+    blocked.receive(&speed[0], speed.size(), 1100);
     assert(!blocked.take(out, 3000) && blocked.status() == kExchange);
-    other.receive(&ash[0], ash.size(), 1100);
+    other.receive(&temp[0], temp.size(), 1100);
     assert(other.status() == kOk && !other.event().error);
-    twice.receive(&soot[0], soot.size(), 1100);
+    twice.receive(&speed[0], speed.size(), 1100);
     twice.receive(denied, sizeof denied, 1101);
     twice.sent(true, 1102);
-    assert(twice.take(out, 1103) && out.at[dpf::soot].value == 284);
+    assert(twice.take(out, 1103) && out.at[dpf::rpm].value == 4000);
     wait.sent(true, 1099);
     wait.receive(pending, sizeof pending, 1100);
     wait.receive(pending, sizeof pending, 5900);
@@ -95,9 +97,9 @@ void testStops() {
     assert(!bad.queue(dpf::all_metrics + 1, 1000) && bad.status() == kLocal);
     base.restrictTo(0);
     base.sent(true, 1020);
-    base.receive(&soot[0], soot.size(), 1111);
+    base.receive(&speed[0], speed.size(), 1111);
     Samples none;
-    assert(!base.take(none, 1150) && !none.at[dpf::soot].stamp_ms && base.status() == kOk);
+    assert(!base.take(none, 1150) && !none.at[dpf::rpm].stamp_ms && base.status() == kOk);
 }
 
 // an unusable answer keeps the last reading and slows the next read; five in a row end the session
@@ -106,15 +108,15 @@ void testErrors() {
     const std::vector<uint8_t> hu(refused, refused + sizeof refused);
     Session s(table);
     Samples out;
-    const unsigned soot = dpf::bit(dpf::soot);
-    assert(read(s, out, reply(table.at[dpf::soot], 1861), 1000, soot));
-    assert(read(s, out, hu, 2000, soot) && out.at[dpf::soot].value == 284);
+    const unsigned speed = dpf::bit(dpf::rpm);
+    assert(read(s, out, reply(table.at[dpf::rpm], plausible(dpf::rpm)), 1000, speed));
+    assert(read(s, out, hu, 2000, speed) && out.at[dpf::rpm].value == 4000);
     Session soon(s);
-    assert(!soon.queue(soot, 3050) && soon.queue(soot, 3051));
+    assert(!soon.queue(speed, 3050) && soon.queue(speed, 3051));
     for (unsigned i = 0; i < 3; ++i) {
-        assert(read(s, out, hu, 5000 + 2000 * i, soot) && s.status() == kOk);
+        assert(read(s, out, hu, 5000 + 2000 * i, speed) && s.status() == kOk);
     }
-    assert(!read(s, out, hu, 20000, soot) && s.status() == kExchange);
+    assert(!read(s, out, hu, 20000, speed) && s.status() == kExchange);
 }
 
 void testRoute() {

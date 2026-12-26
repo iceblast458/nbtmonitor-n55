@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// the control unit values the reader asks for: identifiers, width and scale of each, defaults for N57, B47, N47
+// the control unit values the reader asks for: identifiers, width and scale of each, defaults for the N55 engine
 #ifndef APPS_DPF_READER_TABLE_HPP
 #define APPS_DPF_READER_TABLE_HPP
 #include "apps/dpf/reader/wake.hpp"
@@ -33,60 +33,58 @@ struct Table {
     static unsigned gears(unsigned did) { return (unsigned(kGearEcu) << 24) | did; }
 
     Table() : list(true) {
-        // 0x44xx: N57 DDE7.3, B47 DDE8.3 and some N47; the other N47 answer to the 0x03xx and 0x04xx ones
+        // the petrol N55 (MEVD172Y) has no particulate filter, so the filter's values are not read
         static const Spec defaults[dpf::metric_count] = {
-            {"soot", 0x44BE, 2, false, 0.15259, 0, 0, 2000, {0x03EA, 0}},
-            {"ash", 0x44BD, 2, false, 0.15259, 0, 0, 2000, {0x03E9, 0}},
-            {"since_km", 0x44BF, 4, false, 0.001, 0, 0, 999999, {0x03EB, 0}},
-            {"filter_temp", 0x44EF, 2, false, 0.031281, -50, -40, 1200, {0x041B, 0}},
-            {"pressure_diff", 0x44F8, 2, false, 0.045777, -1000, -200, 1500, {0x0424, 0}},
-            {"interval_km", 0x44C7, 2, false, 1, 0, 0, 65535, {0x03F3, 0}},
-            {"regen_count", 0x44B8, 2, false, 1, 0, 0, 65535, {0x0407, 0}},
-            {"interrupted", 0x44C0, 2, false, 1, 0, 0, 65535, {0x03EC, 0}},
-            {"since_hours", 0x44B7, 4, false, 0.0027778, 0, 0, 99999, {0x0408, 0}},
-            {"since_fuel", 0x44BC, 2, false, 0.1, 0, 0, 9999, {0x03E8, 0}},
-            {"soot_measured", 0x44B9, 2, false, 0.1, 0, 0, 2000, {0x0405, 0}},
-            {"soot_model", 0x44C1, 2, false, 0.1, 0, 0, 2000, {0x03ED, 0}},
-            {"regen_wanted", 0x44BB, 1, false, 1, 0, 0, 255, {0x0404, 0}},
-            {"regen_locked", 0x44C2, 1, false, 1, 0, 0, 255, {0x03EE, 0}},
-            {"catalyst_temp", 0x44F2, 2, false, 0.031281, -50, -40, 1200, {0x041E, 0}},
-            // the status byte of OBD PID 8B: bit 0 is set while a regeneration runs
-            {"regen_status", 0x5372, 1, false, 1, 0, 0, 255, {0, 0}},
-            // engine: oil pressures in tenths of a bar
-            {"rpm", 0x427F, 2, false, 0.09155413, 0, 0, 8000, {0, 0}},
-            {"coolant", 0x461B, 2, false, 0.01, -100, -40, 200, {0, 0}},
-            {"fuel_temp", 0x4459, 2, false, 0.01, -50, -40, 150, {0, 0}},
-            {"oil_pressure", 0x42BC, 2, false, 0.01, 0, 0, 120, {0, 0}},
-            {"oil_target", 0x42BA, 2, false, 0.01, 0, 0, 120, {0, 0}},
-            {"oil_level", 0x452B, 2, false, 0.29296875, 0, 0, 200, {0, 0}},
-            {"oil_temp", 0x4517, 2, false, 0.01, -100, -40, 200, {0, 0}},
-            // turbo: absolute pressures in hPa, the turbine in thousands of rpm
-            {"boost", 0x4841, 2, false, 0.15259022, 0, 0, 6000, {0, 0}},
-            {"boost_target", 0x42C8, 2, false, 0.09155413, 0, 0, 6000, {0, 0}},
-            {"turbo_speed", 0x4D67, 2, false, 0.003814755, 0, 0, 300, {0, 0}},
-            {"air_mass", 0x47DC, 2, false, 0.1, 0, 0, 2000, {0, 0}},
-            {"intake_temp", 0x4846, 2, false, 0.1, -273.14, -40, 150, {0, 0}},
-            {"charge_temp", 0x4843, 2, false, 0.01, -100, -40, 250, {0, 0}},
-            {"ambient", 0x4CF0, 2, false, 0.03051804, 0, 500, 1200, {0, 0}},
-            // injection: quantity and flows in tenths, cylinder corrections in hundredths of a milligram;
-            // the fuel flow has no value of its own, it follows from the speed and the quantity
-            {"inj_quantity", 0x45D4, 2, false, 0.030517578, -1000, -100, 1500, {0, 0}},
+            {"soot", 0, 0, false, 1, 0, 0, 0, {0, 0}},
+            {"ash", 0, 0, false, 1, 0, 0, 0, {0, 0}},
+            {"since_km", 0, 0, false, 1, 0, 0, 0, {0, 0}},
+            {"filter_temp", 0, 0, false, 1, 0, 0, 0, {0, 0}},
+            {"pressure_diff", 0, 0, false, 1, 0, 0, 0, {0, 0}},
+            {"interval_km", 0, 0, false, 1, 0, 0, 0, {0, 0}},
+            {"regen_count", 0, 0, false, 1, 0, 0, 0, {0, 0}},
+            {"interrupted", 0, 0, false, 1, 0, 0, 0, {0, 0}},
+            {"since_hours", 0, 0, false, 1, 0, 0, 0, {0, 0}},
+            {"since_fuel", 0, 0, false, 1, 0, 0, 0, {0, 0}},
+            {"soot_measured", 0, 0, false, 1, 0, 0, 0, {0, 0}},
+            {"soot_model", 0, 0, false, 1, 0, 0, 0, {0, 0}},
+            {"regen_wanted", 0, 0, false, 1, 0, 0, 0, {0, 0}},
+            {"regen_locked", 0, 0, false, 1, 0, 0, 0, {0, 0}},
+            {"catalyst_temp", 0, 0, false, 1, 0, 0, 0, {0, 0}},
+            {"regen_status", 0, 0, false, 1, 0, 0, 0, {0, 0}},
+            // engine: oil pressures in hundredths of a bar, oil level in millimetres
+            {"rpm", 0x4807, 2, false, 0.25, 0, 0, 8000, {0, 0}},
+            {"coolant", 0x4300, 1, false, 0.75, -48, -40, 200, {0, 0}},
+            {"fuel_temp", 0x4AD5, 1, false, 0.75, -48, -40, 150, {0, 0}},
+            {"oil_pressure", 0x4436, 2, false, 0.01, 0, 0, 120, {0, 0}},
+            {"oil_target", 0x5862, 2, false, 0.01, 0, 0, 120, {0, 0}},
+            {"oil_level", 0x4409, 1, false, 0.29296875, 0, 0, 200, {0, 0}},
+            {"oil_temp", 0x4402, 2, false, 0.75, -48, -40, 200, {0, 0}},
+            // turbo: absolute pressures in hPa
+            {"boost", 0x4205, 2, false, 0.078125, 0, 0, 6000, {0, 0}},
+            {"boost_target", 0x4AB0, 2, false, 0.0390625, 0, 0, 6000, {0, 0}},
+            {"turbo_speed", 0, 0, false, 1, 0, 0, 0, {0, 0}},
+            {"air_mass", 0x5812, 2, false, 0.1, 0, 0, 2000, {0, 0}},
+            {"intake_temp", 0x580F, 1, false, 0.75, -48, -40, 150, {0, 0}},
+            {"charge_temp", 0x59D4, 2, false, 0.0234375, -273.15, -40, 250, {0, 0}},
+            {"ambient", 0x4201, 2, false, 0.0390625, 0, 500, 1200, {0, 0}},
+            // injection: rail pressures in bar; the MEVD172Y unit has no injected quantity or cylinder correction
+            {"inj_quantity", 0, 0, false, 1, 0, 0, 0, {0, 0}},
             {"fuel_flow", 0, 0, false, 1, 0, 0, 0, {0, 0}},
-            {"rail", 0x4748, 2, false, 0.04577707, 0, 0, 3000, {0, 0}},
-            {"rail_target", 0x4715, 2, false, 0.04577707, 0, 0, 3000, {0, 0}},
-            {"avg_consumption", 0x44D6, 2, false, 0.5, 0, 0, 500, {0, 0}},
-            {"corr_1", 0x5591, 2, false, 0.30517578, -10000, -2000, 2000, {0, 0}},
-            {"corr_2", 0x5592, 2, false, 0.30517578, -10000, -2000, 2000, {0, 0}},
-            {"corr_3", 0x5593, 2, false, 0.30517578, -10000, -2000, 2000, {0, 0}},
-            {"corr_4", 0x5594, 2, false, 0.30517578, -10000, -2000, 2000, {0, 0}},
+            {"rail", 0x58EF, 2, false, 0.005, 0, 0, 3000, {0, 0}},
+            {"rail_target", 0x4AC4, 2, false, 0.005, 0, 0, 3000, {0, 0}},
+            {"avg_consumption", 0, 0, false, 1, 0, 0, 0, {0, 0}},
+            {"corr_1", 0, 0, false, 1, 0, 0, 0, {0, 0}},
+            {"corr_2", 0, 0, false, 1, 0, 0, 0, {0, 0}},
+            {"corr_3", 0, 0, false, 1, 0, 0, 0, {0, 0}},
+            {"corr_4", 0, 0, false, 1, 0, 0, 0, {0, 0}},
             // battery: voltages in tenths of a volt
-            {"voltage", 0x428D, 2, false, 0.0025, 60, 0, 200, {0, 0}},
-            {"voltage_dde", 0x4200, 2, false, 0.00389105, 0, 0, 200, {0, 0}},
-            {"current", 0x4286, 2, false, 0.08, -200, -200, 1000, {0, 0}},
-            {"battery_temp", 0x428C, 2, false, 0.00923705, -50, -40, 120, {0, 0}},
-            {"alternator", 0x4290, 1, false, 1, 0, 0, 255, {0, 0}},
-            {"outside_temp", 0x50A6, 2, false, 0.1, -273.14, -50, 70, {0, 0}},
-            {"battery_soc", 0x43C2, 1, false, 1, -127, 0, 100, {0, 0}},
+            {"voltage", 0x586A, 2, false, 0.0025, 60, 0, 200, {0, 0}},
+            {"voltage_dde", 0x58CD, 1, false, 1, 0, 0, 200, {0, 0}},
+            {"current", 0x5852, 2, false, 0.02, -200, -200, 1000, {0, 0}},
+            {"battery_temp", 0x5854, 1, false, 0.75, -48, -40, 120, {0, 0}},
+            {"alternator", 0x4604, 2, true, 0.125, 0, 0, 255, {0, 0}},
+            {"outside_temp", 0x5817, 1, false, 0.75, -48, -50, 70, {0, 0}},
+            {"battery_soc", 0x460F, 1, false, 0.390625, 0, 0, 100, {0, 0}},
             // the four wheel blocks of the tyre pressure unit, pressures in tenths of a bar
             {"tyre_1", tyres(0xDCD5), kTyreBytes, false, 1, 0, 0, 45, {0, 0}},
             {"tyre_2", tyres(0xDCD6), kTyreBytes, false, 1, 0, 0, 45, {0, 0}},

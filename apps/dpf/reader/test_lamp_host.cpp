@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // the cabin light: what its reply says, its turns between the other values and its rest when unanswered
-#include "apps/dpf/reader/test_session_host.hpp"
+#include "apps/dpf/reader/test_diesel_host.hpp"
 #include "apps/dpf/reader/diagnostics.hpp"
 
 namespace {
@@ -70,7 +70,7 @@ void testSilent() {
 
 // while the engine unit is being unlocked the light is still read
 void testUnlocking() {
-    Table table = direct();
+    Table table = diesel();
     Session s(table);
     Samples out;
     const std::vector<uint8_t> no(denied, denied + sizeof denied);
