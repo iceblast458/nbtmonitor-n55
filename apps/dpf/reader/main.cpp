@@ -54,7 +54,6 @@ Status run(Transport& tunnel, const Table& table) {
             if (!clearSamples()) return kLocal;
         }
         active = want;
-        if (started && want && clearAsked(now_ms)) tunnel.clear();
         if (started) {
             Event event;
             bool updated;

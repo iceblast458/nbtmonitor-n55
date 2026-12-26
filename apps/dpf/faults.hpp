@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// the fault codes of the engine control unit as last read, and the page's one request to clear them
+// the fault codes of the engine control unit as last read
 #ifndef APPS_DPF_FAULTS_HPP
 #define APPS_DPF_FAULTS_HPP
 #include "apps/dpf/record.hpp"
@@ -47,18 +47,5 @@ inline bool parse_faults(const char* line, Faults& out) {
     return true;
 }
 
-// the page writes this line once, after the driver confirmed; the reader removes it before it clears
-inline int format_clear(char* line, size_t size, uint64_t ms) {
-    return snprintf(line, size, "C1 %llu\n", (unsigned long long)ms);
-}
-
-inline bool parse_clear(const char* line, uint64_t& ms) {
-    long long stamp;
-    if (!line || strncmp(line, "C1", 2)) return false;
-    const char* p = line + 2;
-    if (!detail::space(p) || !detail::number(p, stamp, false) || !stamp || *p++ != '\n' || *p) return false;
-    ms = (uint64_t)stamp;
-    return true;
-}
 }
 #endif

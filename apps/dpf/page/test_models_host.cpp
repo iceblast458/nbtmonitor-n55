@@ -77,11 +77,6 @@ static void others() {
     const Models faults(design(), faults_page);
     assert(id(faults.ids, backdrop) == faults_backdrop && id(faults.ids, split_backdrop) == faults_split);
     assert(id(faults.ids, picture) == pictures && id(faults.ids, percent) == big_digits + 11);
-    Scene dialog;
-    dialog.dialog = confirm_clear;
-    assert(id(Models(design(), faults_page, 0, dialog).ids, picture) == dialogs);
-    dialog.dialog = clearing_codes;
-    assert(id(Models(design(), faults_page, 0, dialog).ids, picture) == dialogs + 1);
 }
 
 // the installed state is the welcome page without any value: a dash beside each wheel

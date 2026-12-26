@@ -18,8 +18,6 @@ public:
     Transport(const Table& table, bool survey);
     bool start(const volatile sig_atomic_t* stop);
     Status poll(dpf::mask_t mask, Samples& samples, bool& updated, Event& event);
-    void clear();  // the next request clears the fault codes
-
 private:
     static void link(nbt::most::LinkState state, void* self);
     static void registry(uint32_t id, const uint8_t* bytes, uint32_t size, void* self);

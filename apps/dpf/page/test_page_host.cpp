@@ -23,23 +23,22 @@ static void others() {
     assert(!strcmp(bmw::labels[dpf_page::clutch_texts], "    --"));
 }
 
-// the button of the fault codes turns into the bin; without a list the bin asks nothing and turns back
+// the fault codes' button only browses the codes: without a list it changes neither the page nor its icon
 static void codes() {
     open(dpf_page::faults_page);
     assert(shows(dpf_page::faults_backdrop, "Fault Codes") && !bmw::labels[dpf_page::clutch_texts][0]);
     assert(bmw::models[dpf_page::faults_button] == dpf_page::faults_icon);
     assert(!strcmp(bmw::labels[dpf_page::count_text], "Reading the fault codes..."));
     const unsigned picture = bmw::models[dpf_page::picture];
-    open(dpf_page::faults_page);
-    assert(bmw::models[dpf_page::faults_button] == dpf_page::clear_icon);
-    open(dpf_page::faults_page);
-    assert(bmw::models[dpf_page::picture] == picture);
-    assert(bmw::models[dpf_page::faults_button] == dpf_page::faults_icon);
-    // another page takes the bin away
-    open(dpf_page::faults_page);
+    for (unsigned i = 0; i < 3; ++i) {
+        open(dpf_page::faults_page);
+        assert(bmw::models[dpf_page::picture] == picture);
+        assert(bmw::models[dpf_page::faults_button] == dpf_page::faults_icon);
+    }
     open(dpf_page::battery_page);
     assert(bmw::models[dpf_page::faults_button] == dpf_page::faults_icon);
     open(dpf_page::faults_page);
+    assert(bmw::models[dpf_page::faults_button] == dpf_page::faults_icon);
 }
 
 static void welcome(Dpf& screen) {

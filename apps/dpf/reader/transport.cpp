@@ -50,11 +50,6 @@ void Transport::receive(const most::View& frame, void* self) {
     else t.session_.receive(frame.data, frame.len, nowMs());
 }
 
-void Transport::clear() {
-    Guard guard(lock_);
-    session_.askClear();
-}
-
 Status Transport::poll(dpf::mask_t mask, Samples& samples, bool& updated, Event& event) {
     Guard guard(lock_);
     const long long now_ms = nowMs();

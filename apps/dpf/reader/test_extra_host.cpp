@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// the tyre pressures of another control unit, the fault codes and their confirmed clearing
+// the tyre pressures of another control unit and the reading of the fault codes
 #include "apps/dpf/reader/test_session_host.hpp"
 #include <string>
 
@@ -77,36 +77,11 @@ void testFaults() {
     assert(!dpf::parse_faults("F1 1 2 5\n", back) && back.count == 2);
 }
 
-// the clearing goes out once as the next request, and the list is read again right after it
-void testClear() {
-    Table table = direct();
-    Session s(table);
-    Samples out;
-    assert(read(s, out, reply(table.at[dpf::fault_count], 1), 1000, codes));
-    s.askClear();
-    assert(s.queue(codes, 1200) && s.event().clear && s.spec().did == kClearFaults);
-    const std::vector<uint8_t> ask = request(s.spec().did);
-    assert(ask.size() == 13 && ask[6] == 0x12 && ask[8] == 4 && ask[9] == 0x14 && ask[12] == 0xFF);
-    assert(s.begin(codes, 1200));
-    const std::vector<uint8_t> done = wrap(kClearFaults, std::vector<uint8_t>(1, 0x54));
-    s.restrictTo(0);  // leaving the page does not stop it
-    s.receive(&done[0], done.size(), 1230);
-    s.sent(true, 1240);
-    assert(s.take(out, 1250) && !s.event().error && !out.faults.stamp_ms && !out.at[dpf::fault_count].stamp_ms);
-    assert(read(s, out, reply(table.at[dpf::fault_count], 0), 2000, codes) && !s.event().clear);
-    assert(out.faults.stamp_ms && !out.faults.count && out.at[dpf::fault_count].stamp_ms);
-    // a unit that refuses says so in the log, and the codes stay
-    s.askClear();
-    const uint8_t no[] = {0x7F, 0x14, 0x22};
-    assert(read(s, out, wrap(kClearFaults, std::vector<uint8_t>(no, no + 3)), 3000, codes));
-    assert(std::string(s.event().error) == "denied" && s.event().nrc == 0x22 && s.status() == kOk);
-}
 }
 
 int main() {
     testTyres();
     testSilentTyres();
     testFaults();
-    testClear();
     puts("DPF reader tyre and fault checks passed");
 }

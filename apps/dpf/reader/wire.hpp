@@ -6,13 +6,13 @@
 #include <vector>
 
 namespace dpf_reader {
-// one identifier, a session mode, the pending and confirmed fault codes, the clearing of all codes, or the
-// emptying and filling of the list. size is the width of the value that is added to it
+// one identifier, a session mode, the pending and confirmed fault codes, or the emptying and filling of the
+// list. size is the width of the value that is added to it
 inline std::vector<uint8_t> request(unsigned did, unsigned size = 0) {
     const uint8_t head[] = {0x63, 0xF0, 0x31, 0x01, 0x0F, 0x0B, uint8_t(address(did)), 0};
     std::vector<uint8_t> frame(head, head + sizeof head);
     const uint8_t read[] = {3, 0x22, uint8_t(did >> 8), uint8_t(did)}, session[] = {2, 0x10, uint8_t(did)};
-    const uint8_t list[] = {3, 0x19, 0x02, 0x0C}, clear[] = {4, 0x14, 0xFF, 0xFF, 0xFF};
+    const uint8_t list[] = {3, 0x19, 0x02, 0x0C};
     const uint8_t empty[] = {4, 0x2C, 0x03, 0xF3, uint8_t(did)};
     const uint8_t add[] = {8, 0x2C, 0x01, 0xF3, uint8_t(0x02 + kind(did) - kAdd), uint8_t(did >> 8), uint8_t(did), 1,
                            uint8_t(size)};
@@ -20,7 +20,6 @@ inline std::vector<uint8_t> request(unsigned did, unsigned size = 0) {
     else if (kind(did) >= kAdd) frame.insert(frame.end(), add, add + sizeof add);
     else if (kind(did) == kSession) frame.insert(frame.end(), session, session + sizeof session);
     else if (kind(did) == kFaultList) frame.insert(frame.end(), list, list + sizeof list);
-    else if (kind(did) == kClear) frame.insert(frame.end(), clear, clear + sizeof clear);
     else frame.insert(frame.end(), read, read + sizeof read);
     return frame;
 }
@@ -34,12 +33,12 @@ inline bool late(unsigned did, const uint8_t* p, size_t size) {
     if (p[9] == 0x50) return kind(did) != kSession || (size >= 11 && p[10] != uint8_t(did));
     if (p[9] == 0x59) return kind(did) != kFaultList;
     if (p[9] == 0x6C) return kind(did) < kEmpty || (size >= 11 && p[10] != (kind(did) == kEmpty ? 3 : 1));
-    return p[9] == 0x54 && kind(did) != kClear;
+    return p[9] == 0x54;
 }
 
 // the tunnel answer is F0 63 71 01 0F 0B, the unit's address, a length, then the unit's own reply
 inline Result decode(const Spec& spec, const uint8_t* p, size_t size, Reading& out) {
-    static const uint8_t service[] = {0x22, 0x10, 0x19, 0x14, 0x2C, 0x2C, 0x2C};
+    static const uint8_t service[] = {0x22, 0x10, 0x19, 0x00, 0x2C, 0x2C, 0x2C};
     out = Reading();
     if (!spec.did || !p || size < 5 || be16(p) != 0xF063) return kBad;
     if (size == 5 && p[2] == 0x7F && p[3] == 0x31) {
@@ -56,7 +55,6 @@ inline Result decode(const Spec& spec, const uint8_t* p, size_t size, Reading& o
         return uds[2] == 0x78 ? kPending : kDenied;
     }
     if (what == kFaultList) return fault_list(uds, count, out);
-    if (what == kClear) return uds[0] == 0x54 ? kValue : kBad;
     if (what >= kEmpty) return count >= 2 && uds[0] == 0x6C ? kValue : kBad;
     if (!spec.width) return any(uds, count, spec.did, out);
     if (count < 3 || uds[0] != 0x62 || be16(uds + 1) != (spec.did & 0xFFFF)) return kBad;

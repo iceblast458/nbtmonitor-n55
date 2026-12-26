@@ -17,10 +17,9 @@ public:
     static unsigned model(unsigned i) { return entry_texts + i; }
 
     // screen: which rows of fault codes, five at a time
-    void compose(unsigned page, const Scene& scene, const dpf::Faults& faults, unsigned screen,
-                 const Values& values = Values()) {
+    void compose(unsigned page, const dpf::Faults& faults, unsigned screen, const Values& values = Values()) {
         clear();
-        if (page == faults_page && scene.dialog == no_dialog) rows(faults, screen);
+        if (page == faults_page) rows(faults, screen);
         if (page == gearbox_page) clutches(values);
     }
     // the screens the fault table needs for its codes

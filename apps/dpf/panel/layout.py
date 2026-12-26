@@ -29,7 +29,7 @@ FIGURE_AT = (BIG_AT[0], BIG_AT[1] + BIG_LINE - GLYPHS["big"][1])
 CENTRE_PERCENT = (36, "big", 3, False, PERCENT_AT[0] - BIG_AT[0], PERCENT_AT[1] - BIG_AT[1])
 # a model has one size, so that each picture of it is padded to the slot that holds all of them
 HONEYCOMB_SLOT = (284, 8, 730, 290)  # the empty photo and load, and by the car's rear wheels
-PICTURE_SLOT = (*art.SLOT, *art.SIZE)  # also by the car's front right wheel and the notices
+PICTURE_SLOT = (*art.SLOT, *art.SIZE)  # also by the car's front right wheel
 MOVING_SLOT = (*art.MOVING_AT, 420, 356)  # also by the car's front left wheel
 # the slot of the model at each wheel of the car
 WHEEL_SLOTS = (MOVING_SLOT, PICTURE_SLOT, HONEYCOMB_SLOT, HONEYCOMB_SLOT)
@@ -104,14 +104,12 @@ class Panel(SportPanel):
         self.add(55600, parts.correction_marks())
         self.add(55610, parts.corrections())
 
-    # the welcome page, the fault codes, the last buttons and the notices
+    # the welcome page, the fault codes, the last buttons and the car
     def install_extras(self):
         self.add(55004, [welcome_art.backdrop(False), welcome_art.backdrop(True), welcome_art.split_backdrop(),
                          notices.faults_backdrop(False), notices.faults_backdrop(True)])
-        self.add(55305, [icons.toolbar_welcome(), icons.toolbar_faults(), icons.toolbar_gearbox(),
-                         icons.toolbar_clear()])
+        self.add(55305, [icons.toolbar_welcome(), icons.toolbar_faults(), icons.toolbar_gearbox()])
         self.install_car()
-        self.add(55830, notices.notices())
 
     # what opens on the car, and the pressure beside each wheel
     def install_car(self):

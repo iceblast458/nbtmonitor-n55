@@ -72,20 +72,6 @@ inline bool clearSamples() {
     return erase(RAM3_DPF_RECORD ".new") && removed;
 }
 
-// true once for each confirmed request of the page; an old line, or one that cannot be removed, does nothing
-inline bool clearAsked(long long now_ms) {
-    const int fd = open(RAM3_DPF_CLEAR, O_RDONLY | O_NONBLOCK);
-    if (fd < 0) return false;
-    char data[32];
-    const ssize_t size = read(fd, data, sizeof data - 1);
-    close(fd);
-    if (unlink(RAM3_DPF_CLEAR) != 0 || size <= 0 || now_ms < 0) return false;
-    data[size] = 0;
-    uint64_t stamp_ms;
-    return dpf::parse_clear(data, stamp_ms) && stamp_ms <= uint64_t(now_ms) &&
-           uint64_t(now_ms) - stamp_ms < uint64_t(kClearFreshMs);
-}
-
 // a whole new file takes the old one's place, so the page never reads half a line
 inline bool replace(const char* path, const char* temporary, const char* line, int size) {
     if (size <= 0) return false;
