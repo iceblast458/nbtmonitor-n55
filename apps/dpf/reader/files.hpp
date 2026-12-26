@@ -11,9 +11,6 @@
 #include <unistd.h>
 
 namespace dpf_reader {
-// what demand() returns besides a mask of metrics, none of which uses the highest bit
-const dpf::mask_t kIdle = 0, kInvalid = dpf::mask_t(1) << 63;
-
 inline long long nowMs() {
     struct timespec time;
     if (clock_gettime(CLOCK_MONOTONIC, &time)) return -1;
@@ -42,20 +39,22 @@ inline bool lockReader(long long wait_ms) {
     return true;
 }
 
-// the metrics the page asks for now: kIdle when the line is old, kInvalid when it is not a demand
-inline dpf::mask_t demand(long long now_ms) {
+// the metrics the page asks for now, false when the line is not a demand; mask is zero when the line is old
+inline bool demand(long long now_ms, dpf::mask_t& mask) {
+    mask = 0;
     const int fd = open(RAM3_DPF_DEMAND, O_RDONLY | O_NONBLOCK);
-    if (fd < 0) return errno == ENOENT ? kIdle : kInvalid;
+    if (fd < 0) return errno == ENOENT;
     char data[48];
     struct stat s;
     const bool owned = fstat(fd, &s) == 0 && S_ISREG(s.st_mode) && s.st_uid == geteuid();
     const ssize_t size = owned ? read(fd, data, sizeof data - 1) : -1;
-    if (close(fd) != 0 || size <= 0 || size != s.st_size) return kInvalid;
+    if (close(fd) != 0 || size <= 0 || size != s.st_size) return false;
     data[size] = 0;
     uint64_t stamp_ms;
-    dpf::mask_t mask;
-    if (now_ms < 0 || !dpf::parse_demand(data, stamp_ms, mask) || stamp_ms > uint64_t(now_ms)) return kInvalid;
-    return uint64_t(now_ms) - stamp_ms < uint64_t(kFreshMs) ? mask : kIdle;
+    dpf::mask_t parsed;
+    if (now_ms < 0 || !dpf::parse_demand(data, stamp_ms, parsed) || stamp_ms > uint64_t(now_ms)) return false;
+    if (uint64_t(now_ms) - stamp_ms < uint64_t(kFreshMs)) mask = parsed;
+    return true;
 }
 
 // the survey is logged once per boot: the marker lives in RAM and goes with the next restart, as the log does

@@ -97,7 +97,10 @@ bool Transport::send() {
             session_.fail(kLink, "route-invalid");
         const long long now_ms = nowMs();
         if (*stop_) return false;
-        if (!session_.begin(demand(now_ms), now_ms)) return session_.status() == kOk;
+        dpf::mask_t mask;
+        const bool asked = demand(now_ms, mask);
+        if (!asked) session_.fail(kLocal, "bad-demand");
+        if (!asked || !session_.begin(mask, now_ms)) return session_.status() == kOk;
     }
     // DSI send can block even after the response callback
     const bool success = most_.send(msg);

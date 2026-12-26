@@ -32,15 +32,15 @@ Status run(Transport& tunnel, const Table& table) {
     Samples samples;
     Diagnostics diagnostics;
     bool started = false, active = false, shown = false;
-    dpf::mask_t asked = kIdle;
+    dpf::mask_t asked = 0;
     while (!stopping) {
         const long long now_ms = nowMs();
-        const dpf::mask_t mask = demand(now_ms);
-        if (mask == kInvalid || now_ms < wanted_ms) {
+        dpf::mask_t mask;
+        if (!demand(now_ms, mask) || now_ms < wanted_ms) {
             fprintf(stderr, "nbt_dpf invalid demand or clock\n");
             return kLocal;
         }
-        const bool want = mask != kIdle;
+        const bool want = mask != 0;
         if (want && mask != asked) {
             asked = mask;
             fprintf(stderr, "nbt_dpf page asks mask=%llX\n", asked);
