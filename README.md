@@ -7,8 +7,10 @@ unit. Not for NBT Evo, CIC or EntryNav.
 The pages live on the factory screen under **MENU → Vehicle information → NBTmonitor**. No tablet and no OBD dongle is
 left in the car.
 
-> **Status:** source and generated previews, validated with the host tests and the source-rule checks. This N55 version
-> has not yet been tried on a car; read [What is not verified](apps/dpf/README.md#what-is-not-verified) before using it.
+> **Status:** the host tests and source-rule checks pass, and the QNX reader, page library and Windows installer were
+> built on 26 December 2026. The page library was linked against link-only stubs carrying the exact framework symbols
+> of the upstream v1.0 release because the real head-unit libraries are not on this PC. **This N55 build has not been
+> run on QNX or on a car**; read [What is not verified](apps/dpf/README.md#what-is-not-verified) before using it.
 
 ![Injection page](docs/images/screens/injection.png)
 
@@ -110,6 +112,11 @@ single file `build/installer/NBTmonitor-Installer.exe` with:
 ```bash
 npm run dist
 ```
+
+This PC's QNX build output is in `build/installer/NBTmonitor-Installer.exe` (ignored by Git). To link the page library
+without the real `local/hmi-libs`, it was matched against the 66 imports of the upstream v1.0 `symbols.txt`; all 17
+framework imports belong to the same two framework libraries. The stubs are link tools only and are not shipped in
+the payload. The resulting binary must still be tried on the car with the same care as any untested build.
 
 The QNX reader and page library contain the PolyForm Noncommercial MOST client. Use and share builds for noncommercial
 purposes only, with the source code and [docs/NOTICE.md](docs/NOTICE.md).

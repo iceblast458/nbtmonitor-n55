@@ -106,7 +106,10 @@ identifiers exists in source but is switched off.
 ## What is not verified
 
 - **This fork has not been driven or tested on a car.** The C++ host suite, the generated layout and the image checks
-  pass on a PC. A car test of the built QNX library and reader is still required.
+  pass on a PC. The QNX reader, page library and archives were built with QNX SDP 6.5, but the head-unit framework
+  libraries were not present locally: `libDpf.so` was linked with temporary stubs exporting the same 17 framework
+  symbols as upstream v1.0. Its 66 imports and their provider map are identical to upstream's `symbols.txt`, and the
+  stubs are not shipped. A run on QNX and a car test are still required.
 - **All MEVD172Y DIDs and scales come from the SGBD documentation**, not from a live MEVD172Y exchange. A wrong or
   refused reading shows `--`; check `/fs/ram3/dpf-reader.log` (`got`, `skipped=denied`, `skipped=width`,
   `skipped=out-of-range`).
