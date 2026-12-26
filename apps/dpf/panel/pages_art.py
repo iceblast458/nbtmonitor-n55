@@ -26,7 +26,7 @@ CARDS = {
               ("Charge air temperature", thermometer, DEGREES), ("Ambient pressure", icons.weather, "mbar")),
     "injectors": (("Injected quantity", icons.drop, "mg"), ("Fuel consumption", icons.fuel, "l/h"),
                   ("Rail pressure", gauge, "bar"), ("Fuel temperature", thermometer, DEGREES),
-                  ("Average consumption", icons.road, "l/100km"), ("Rail pressure target", icons.target, "bar")),
+                  ("Lambda", icons.lambda_, ""), ("Rail pressure target", icons.target, "bar")),
     "battery": (("Voltage", power.bolt, "V"), ("Battery temperature", thermometer, DEGREES),
                 ("Current", power.ampere, "A"), ("Alternator current", power.alternator, "A"),
                 ("Voltage at engine", power.chip, "V"), ("Outside temperature", icons.weather, DEGREES))}
@@ -39,7 +39,7 @@ CENTRES = {"engine": (512, 103), "turbo": (505, 102), "injectors": (512, 116), "
 SCALES = {"engine": 0.78, "turbo": 0.76}  # these two are drawn smaller, to end above the value under them
 UNIT_AT = (497, 250)  # right of the three cells of the value under the picture
 VALUES = {"engine": (DEGREES, 30, "Oil"), "turbo": ("bar", 30, "Boost"), "battery": ("%", 36, "Charge")}
-TIPS = (374, 461, 548, 636)  # the middle of each cylinder's box, under its injector
+TIPS = (327, 401, 475, 549, 623, 697)  # the middle of each cylinder's box, under its injector
 # the corners of the battery's window, clockwise from the top left, and the slot of its filling
 WINDOW = ((468.2, 112.8), (627.1, 99.2), (626.3, 146.2), (468.8, 161.8))
 CHARGE_AT, CHARGE_SIZE = (468, 99), (160, 64)
@@ -111,7 +111,7 @@ def picture(page, render=None):
         after_value(image, (UNIT_AT[0] - SLOT[0], UNIT_AT[1] - SLOT[1]), *VALUES[page])
     if page == "injectors":
         for number, x in enumerate(TIPS, 1):
-            image.alpha_composite(outlined(80, 62, 8, LINE), (x - 40 - SLOT[0], 227 - SLOT[1]))
+            image.alpha_composite(outlined(70, 62, 8, LINE), (x - 35 - SLOT[0], 227 - SLOT[1]))
             text(image, x, 248, f"Cyl. {number}", 21, CAPTION, "Medium", "ms", 0)
     return fewer_shades(image, 20, 10)
 

@@ -18,7 +18,7 @@ static const Shown page_cards[4][6] = {
     {{dpf::boost_target, 2}, {dpf::turbo_speed, 0}, {dpf::air_mass, 0},
      {dpf::intake_temp, 0}, {dpf::charge_temp, 0}, {dpf::ambient, 0}},
     {{dpf::inj_quantity, 1}, {dpf::fuel_flow, 1}, {dpf::rail, 0},
-     {dpf::fuel_temp, 0}, {dpf::avg_consumption, 1}, {dpf::rail_target, 0}},
+     {dpf::fuel_temp, 0}, {dpf::lambda, 2}, {dpf::rail_target, 0}},
     {{dpf::voltage, 1}, {dpf::battery_temp, 0}, {dpf::current, 0},
      {dpf::alternator, 0}, {dpf::voltage_dde, 1}, {dpf::outside_temp, 0}}};
 
@@ -31,7 +31,7 @@ inline Number number(const Values& v, const Shown& s) {
     return n;
 }
 
-// the image of a cylinder's correction in hundredths of a milligram
+// the image of a cylinder's correction in hundredths of 1/s²
 inline unsigned correction(int hundredths) {
     if (hundredths < -corr_limit) return corr_below;
     if (hundredths > corr_limit) return corr_above;
@@ -49,7 +49,7 @@ inline void page_values(unsigned* ids, const Values& v, unsigned page) {
     const Shown& m = middle[page - engine_page];
     if (m.metric != dpf::metric_count) digits(ids + percent - backdrop, centre, number(v, m), v.has(m.metric));
     if (page == injection_page)
-        for (unsigned i = 0; i < 4; ++i) {
+        for (unsigned i = 0; i < 6; ++i) {
             const unsigned metric = dpf::corr_1 + i;
             ids[corr_cells - backdrop + i] = v.has(metric) ? correction(v.value(metric)) : unsigned(corr_dash);
         }

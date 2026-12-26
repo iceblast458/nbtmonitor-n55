@@ -7,10 +7,8 @@
 namespace {
 using namespace dpf_reader;
 
-const dpf::mask_t off = dpf::dpf_metrics | dpf::bit(dpf::turbo_speed) | dpf::bit(dpf::inj_quantity) |
-                        dpf::bit(dpf::avg_consumption) | dpf::bit(dpf::corr_1) | dpf::bit(dpf::corr_2) |
-                        dpf::bit(dpf::corr_3) | dpf::bit(dpf::corr_4);
-const dpf::mask_t readable = dpf::all_metrics & ~(kFollowers | kDerived | off);
+const dpf::mask_t off = dpf::dpf_metrics | dpf::bit(dpf::turbo_speed);
+const dpf::mask_t readable = dpf::all_metrics & ~(kFollowers | off);
 
 std::vector<uint8_t> reply(unsigned did, unsigned width, unsigned long raw) {
     const uint8_t head[] = {0xF0, 0x63, 0x71, 1, 0x0F, 0x0B, 0x12, 0, uint8_t(3 + width), 0x62, uint8_t(did >> 8),
@@ -38,7 +36,11 @@ void testDefaults() {
     assert(value(table, dpf::boost, 1600) == 125 && value(table, dpf::boost_target, 2560) == 100);
     assert(value(table, dpf::air_mass, 250) == 25 && value(table, dpf::intake_temp, 60) == -3);
     assert(value(table, dpf::charge_temp, 16384) == 111 && value(table, dpf::ambient, 25600) == 1000);
+    assert(value(table, dpf::inj_quantity, 1000) == 212 && value(table, dpf::fuel_flow, 154) == 6);
     assert(value(table, dpf::rail, 30000) == 150 && value(table, dpf::rail_target, 28000) == 140);
+    assert(value(table, dpf::lambda, 4096) == 100 && value(table, dpf::corr_1, 1000) == 632);
+    assert(value(table, dpf::corr_6, 0xFC18) == -632 && value(table, dpf::corr_6, 0x7FFF, kRange) == 2001);
+    assert(value(table, dpf::fuel_flow, 0xFFFF, kRange) == 1001 && value(table, dpf::lambda, 0xFFFF, kRange) == 301);
     assert(value(table, dpf::voltage, 33600) == 144 && value(table, dpf::voltage_dde, 130) == 130);
     assert(value(table, dpf::current, 1000) == -180 && value(table, dpf::battery_temp, 80) == 12);
     assert(value(table, dpf::alternator, 200) == 25 && value(table, dpf::alternator, 0xFFF6, kRange) == 256);
@@ -118,9 +120,9 @@ void testRecords() {
     uint64_t ms;
     dpf::mask_t mask;
     assert(dpf::parse_demand("D1 1500 32767\n", ms, mask) && ms == 1500 && mask == 32767);
-    assert(dpf::parse_demand("D1 5 4611686018427387903\n", ms, mask) && mask == dpf::all_metrics);
-    const char* worse[] = {"D1 0 1\n", "D1 5 0\n", "D1 5 4611686018427387904\n", "D1 5 1", "D1 5 01\n", "D1 5 1\n ",
-                           "S2 5 1\n"};
+    assert(dpf::parse_demand("D1 5 18446744073709551615\n", ms, mask) && mask == dpf::all_metrics);
+    const char* worse[] = {"D1 0 1\n", "D1 5 0\n", "D1 5 18446744073709551616\n", "D1 5 1", "D1 5 01\n",
+                           "D1 5 1\n ", "S2 5 1\n"};
     for (unsigned i = 0; i < sizeof worse / sizeof *worse; ++i) assert(!dpf::parse_demand(worse[i], ms, mask));
 }
 }

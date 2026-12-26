@@ -5,11 +5,11 @@
 
 namespace dpf_page {
 // a model of digits takes its cells from the ones up; a decimal model has one more cell for the tenths.
-// iDrive draws 60 components of a page and no more: these 33 images and the 21 texts below
+// iDrive draws 60 components of a page and no more: these 35 images and the 21 texts below
 enum Slot {
     backdrop = 32, split_backdrop = 33, photo = 34, load = 35, percent = 36,
     soot_cells = 39, ash_cells = 42, since_km_cells = 45, filter_cells = 49, pressure_cells = 52,
-    interval_cells = 55, picture = 59, moving = 60, corr_cells = 61, last_slot = 64,
+    interval_cells = 55, picture = 59, moving = 60, corr_cells = 61, last_slot = 66,
     faults_button = 92  // the icon of the fault codes' button, not drawn on the page
 };
 // the text models: the fault table's rows and count and the gearbox's ten figures
@@ -30,7 +30,7 @@ enum Image {
     engine_spin = 55448, turbo_spin = 55451,
     points = 55500, plus_sign = 55510, wide_digits = 55511, big_points = 55530,
     corr_dash = 55600, corr_blank = 55601, corr_below = 55602, corr_above = 55603,
-    corr_values = 55610,     // -4.00 to 4.00 milligrams in steps of 0.05
+    corr_values = 55610,     // -4.00 to 4.00 hundredths of 1/s² in steps of 0.05
     car_parts = 55800,       // the badge and what opens on the car, each on the model of the wheel next to it
     dialogs = 55830,         // ask to clear, clearing
     tyre_pictures = 56000,   // a block of tyre_block pictures for each wheel

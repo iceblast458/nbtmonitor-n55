@@ -39,22 +39,23 @@ int main(int argc, char** argv) {
     assert(argc == 2);
     const Table defaults;
     Table shipped;
-    const dpf::mask_t off = dpf::dpf_metrics | dpf::bit(dpf::turbo_speed) | dpf::bit(dpf::inj_quantity) |
-                            dpf::bit(dpf::avg_consumption) | dpf::bit(dpf::corr_1) | dpf::bit(dpf::corr_2) |
-                            dpf::bit(dpf::corr_3) | dpf::bit(dpf::corr_4);
+    const dpf::mask_t off = dpf::dpf_metrics | dpf::bit(dpf::turbo_speed);
     // the file names the engine unit's values; the tyre blocks and the fault codes are built in only
     for (unsigned i = 0; i < dpf::metric_other; ++i) shipped.at[i].did = 0;
-    assert(load_table(argv[1], shipped) && shipped.readable() == (dpf::all_metrics & ~(kFollowers | kDerived | off)));
+    assert(load_table(argv[1], shipped) && shipped.readable() == (dpf::all_metrics & ~(kFollowers | off)));
     for (unsigned i = 0; i < dpf::metric_other; ++i) {
         const Spec &a = defaults.at[i], &b = shipped.at[i];
         assert(a.did == b.did && a.width == b.width && a.is_signed == b.is_signed);
         assert(a.spare[0] == b.spare[0] && a.spare[1] == b.spare[1]);
-        assert(b.choices() == (((off | kDerived) & dpf::bit(i)) ? 0u : 1u));
+        assert(b.choices() == ((off & dpf::bit(i)) ? 0u : 1u));
         assert(a.mul == b.mul && a.add == b.add && a.low == b.low && a.high == b.high);
     }
     assert(shipped.at[dpf::rpm].did == 0x4807 && shipped.at[dpf::rpm].mul == 0.25);
     assert(shipped.at[dpf::coolant].did == 0x4300 && shipped.at[dpf::coolant].add == -48);
     assert(shipped.at[dpf::rail].did == 0x58EF && shipped.at[dpf::voltage].did == 0x586A);
+    assert(shipped.at[dpf::inj_quantity].did == 0x4522 && shipped.at[dpf::lambda].did == 0x5889);
+    assert(shipped.at[dpf::corr_1].did == 0x4A30 && shipped.at[dpf::corr_6].did == 0x4A35);
+    assert(shipped.at[dpf::corr_1].is_signed && shipped.at[dpf::corr_2].is_signed);
     assert(shipped.at[dpf::alternator].did == 0x4604 && shipped.at[dpf::alternator].is_signed);
     assert(!shipped.at[dpf::soot].did && !shipped.at[dpf::regen_status].did);
     testAlternates();

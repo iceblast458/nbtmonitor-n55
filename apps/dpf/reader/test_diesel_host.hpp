@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// the diesel table the reader tests exercise the filter, the identifier choice and the wake steps with
+// the table for the filter, identifier choice and wake tests, with diesel filters and N55 injection readings
 #ifndef APPS_DPF_READER_TEST_DIESEL_HOST_HPP
 #define APPS_DPF_READER_TEST_DIESEL_HOST_HPP
 #include "apps/dpf/reader/test_session_host.hpp"
@@ -17,6 +17,20 @@ inline void diesel_spec(Table& t, unsigned metric, unsigned did, unsigned width,
     s.high = high;
     s.spare[0] = spare;
     s.spare[1] = 0;
+}
+
+inline void diesel_injection(Table& t) {
+    diesel_spec(t, dpf::inj_quantity, 0x45D4, 2, 0.030517578, -1000, -100, 1500);
+    diesel_spec(t, dpf::fuel_flow, 0x4ABF, 2, 0.0389105, 0, 0, 1000);
+    diesel_spec(t, dpf::rail, 0x4748, 2, 0.04577707, 0, 0, 3000);
+    diesel_spec(t, dpf::rail_target, 0x4715, 2, 0.04577707, 0, 0, 3000);
+    diesel_spec(t, dpf::lambda, 0x5889, 2, 0.024414, 0, 0, 300);
+    diesel_spec(t, dpf::corr_1, 0x5591, 2, 0.30517578, -10000, -2000, 2000);
+    diesel_spec(t, dpf::corr_2, 0x5592, 2, 0.30517578, -10000, -2000, 2000);
+    diesel_spec(t, dpf::corr_3, 0x5593, 2, 0.30517578, -10000, -2000, 2000);
+    diesel_spec(t, dpf::corr_4, 0x5594, 2, 0.30517578, -10000, -2000, 2000);
+    diesel_spec(t, dpf::corr_5, 0x5595, 2, 0.30517578, -10000, -2000, 2000);
+    diesel_spec(t, dpf::corr_6, 0x5596, 2, 0.30517578, -10000, -2000, 2000);
 }
 
 inline Table diesel(bool list = false) {
@@ -52,14 +66,7 @@ inline Table diesel(bool list = false) {
     diesel_spec(t, dpf::intake_temp, 0x4846, 2, 0.1, -273.14, -40, 150);
     diesel_spec(t, dpf::charge_temp, 0x4843, 2, 0.01, -100, -40, 250);
     diesel_spec(t, dpf::ambient, 0x4CF0, 2, 0.03051804, 0, 500, 1200);
-    diesel_spec(t, dpf::inj_quantity, 0x45D4, 2, 0.030517578, -1000, -100, 1500);
-    diesel_spec(t, dpf::rail, 0x4748, 2, 0.04577707, 0, 0, 3000);
-    diesel_spec(t, dpf::rail_target, 0x4715, 2, 0.04577707, 0, 0, 3000);
-    diesel_spec(t, dpf::avg_consumption, 0x44D6, 2, 0.5, 0, 0, 500);
-    diesel_spec(t, dpf::corr_1, 0x5591, 2, 0.30517578, -10000, -2000, 2000);
-    diesel_spec(t, dpf::corr_2, 0x5592, 2, 0.30517578, -10000, -2000, 2000);
-    diesel_spec(t, dpf::corr_3, 0x5593, 2, 0.30517578, -10000, -2000, 2000);
-    diesel_spec(t, dpf::corr_4, 0x5594, 2, 0.30517578, -10000, -2000, 2000);
+    diesel_injection(t);
     diesel_spec(t, dpf::voltage, 0x428D, 2, 0.0025, 60, 0, 200);
     diesel_spec(t, dpf::voltage_dde, 0x4200, 2, 0.00389105, 0, 0, 200);
     diesel_spec(t, dpf::current, 0x4286, 2, 0.08, -200, -200, 1000);

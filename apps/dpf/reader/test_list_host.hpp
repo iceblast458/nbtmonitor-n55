@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// a pretend engine unit that answers with the bytes a B47 sent, and a session driven against it
+// a pretend engine unit answering with logged B47 bytes and N55 injection figures, and a session driven against it
 #ifndef APPS_DPF_READER_TEST_LIST_HOST_HPP
 #define APPS_DPF_READER_TEST_LIST_HOST_HPP
 #include "apps/dpf/reader/test_session_host.hpp"
@@ -13,9 +13,9 @@ const mask_t engine = bit(rpm) | bit(coolant) | bit(fuel_temp) | bit(oil_pressur
                       bit(oil_level) | bit(oil_temp);
 const mask_t turbo = bit(boost) | bit(boost_target) | bit(turbo_speed) | bit(air_mass) | bit(intake_temp) |
                      bit(charge_temp) | bit(ambient);
-const mask_t injection = bit(rpm) | bit(inj_quantity) | bit(fuel_flow) | bit(rail) | bit(fuel_temp) |
-                         bit(avg_consumption) | bit(rail_target) | bit(corr_1) | bit(corr_2) | bit(corr_3) |
-                         bit(corr_4);
+const mask_t injection = bit(inj_quantity) | bit(fuel_flow) | bit(rail) | bit(fuel_temp) | bit(lambda) |
+                         bit(rail_target) | bit(corr_1) | bit(corr_2) | bit(corr_3) | bit(corr_4) | bit(corr_5) |
+                         bit(corr_6);
 const mask_t battery = bit(voltage) | bit(voltage_dde) | bit(current) | bit(battery_temp) | bit(alternator) |
                        bit(outside_temp) | bit(battery_soc);
 const mask_t filter = bit(soot) | bit(ash) | bit(since_km) | bit(filter_temp);
@@ -29,9 +29,10 @@ static const Value car[] = {
     {0x461B, 0x4D04, 2}, {0x4459, 0x2590, 2}, {0x427F, 0x2131, 2}, {0x42BC, 0x0522, 2}, {0x42BA, 0x0514, 2},
     {0x452B, 0x011D, 2}, {0x4517, 0x47E0, 2}, {0x4841, 0x1B08, 2}, {0x42C8, 0x2B8F, 2}, {0x4D67, 0x26BA, 2},
     {0x47DC, 0x01B3, 2}, {0x4846, 0x0C5F, 2}, {0x4843, 0x39D6, 2}, {0x4CF0, 0x8105, 2}, {0x45D4, 0x86BD, 2},
-    {0x4748, 0x1ADE, 2}, {0x4715, 0x1B4E, 2}, {0x44D6, 0x0024, 2}, {0x5591, 0x7F78, 2}, {0x5592, 0x807E, 2},
-    {0x5593, 0x7FEE, 2}, {0x5594, 0x8012, 2}, {0x428D, 0x7150, 2}, {0x4200, 0x83B6, 2}, {0x4286, 0x09BE, 2},
-    {0x428C, 0x1C6A, 2}, {0x4290, 0x1B, 1}, {0x50A6, 0x0B05, 2}};
+    {0x4748, 0x1ADE, 2}, {0x4715, 0x1B4E, 2}, {0x5889, 0x1000, 2}, {0x5591, 0x7F78, 2}, {0x5592, 0x807E, 2},
+    {0x5593, 0x7FEE, 2}, {0x5594, 0x8012, 2}, {0x5595, 0x7F9C, 2}, {0x5596, 0x8060, 2}, {0x4ABF, 0x009A, 2},
+    {0x428D, 0x7150, 2}, {0x4200, 0x83B6, 2}, {0x4286, 0x09BE, 2}, {0x428C, 0x1C6A, 2}, {0x4290, 0x1B, 1},
+    {0x50A6, 0x0B05, 2}};
 
 // the filter's values were not in that log
 static const Value filtered[] = {{0x44BE, 1861, 2}, {0x44BD, 46, 2}, {0x44BF, 143000, 4}, {0x44EF, 9430, 2}};

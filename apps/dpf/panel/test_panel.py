@@ -18,7 +18,7 @@ from test_extras import EXTRAS, check_buttons, check_extras
 import pages_art
 import preview
 
-SLOTS = range(32, 65)
+SLOTS = range(32, 67)
 PNGS = {}
 IMAGES = [55011, *range(55100, 55123), *range(55130, 55153),
           *range(55301, 55305), *range(55400, 55410), *range(55410, 55416), *range(55420, 55431),

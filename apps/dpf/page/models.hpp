@@ -28,10 +28,10 @@ struct Models : sport_page::ImageSet<backdrop, last_slot> {
         at(load) = blank_slot;
     }
 
-    // the picture and the cylinder corrections belong to the other pages
+    // the pictures and the cylinder corrections belong to the other pages
     void nothingExtra() {
         at(picture) = pictures;
-        for (unsigned i = 0; i < 4; ++i) at(corr_cells + i) = corr_blank;
+        for (unsigned i = 0; i < 6; ++i) at(corr_cells + i) = corr_blank;
     }
 
     // the welcome page, the fault codes, the four pages with cards and the gearbox, whose figures are texts

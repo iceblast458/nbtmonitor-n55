@@ -71,7 +71,7 @@ inline unsigned long plausible(unsigned metric, const Table& table = Table()) {
 }
 
 // whether a metric is asked for by itself
-inline bool asked(unsigned metric) { return !((kFollowers | kDerived) & dpf::bit(metric)); }
+inline bool asked(unsigned metric) { return !(kFollowers & dpf::bit(metric)); }
 
 // a table that asks every value by itself, without the engine unit's list
 inline Table direct() {

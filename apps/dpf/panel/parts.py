@@ -60,7 +60,7 @@ def wide_digits(width, size):
         yield image
 
 
-CORRECTION = (76, 34)
+CORRECTION = (64, 34)
 GREEN = "#4cd27a"
 
 
@@ -80,7 +80,7 @@ def correction_marks():
         yield correction_image(text, color)
 
 
-# -4.00 to +4.00 milligrams in steps of 0.05, amber beyond 2.5
+# -4.00 to +4.00 hundredths of 1/s² in steps of 0.05, amber beyond 2.5
 def corrections():
     for hundredths in range(-400, 401, 5):
         text = f"{hundredths/100:+.2f}".replace("-", "\u2212") if hundredths else "0.00"

@@ -58,14 +58,17 @@ static void turbo() {
 }
 
 static void injection() {
-    const int figures[][2] = {{dpf::inj_quantity, 184}, {dpf::fuel_flow, 2000}, {dpf::corr_1, 35},
-                              {dpf::corr_2, -80}, {dpf::corr_3, 401}};
-    const Models m(record(figures, 5), injection_page);
+    const int figures[][2] = {{dpf::inj_quantity, 184}, {dpf::fuel_flow, 2000}, {dpf::lambda, 100},
+                              {dpf::corr_1, 35}, {dpf::corr_2, -80}, {dpf::corr_3, 401},
+                              {dpf::corr_4, -400}, {dpf::corr_5, 400}};
+    const Models m(record(figures, 8), injection_page);
     const unsigned d = monitor_digits;
     assert(id(m, soot_cells + 2) == d + 16 && id(m, soot_cells) == d + 8 && id(m, soot_cells + 1) == d + 1);
     assert(id(m, ash_cells + 2) == d + 21 && id(m, ash_cells) == d + 9 && id(m, ash_cells + 1) == d + 9);
+    assert(id(m, pressure_cells) == d && id(m, pressure_cells + 1) == d && id(m, pressure_cells + 2) == points + 1);
     assert(id(m, corr_cells) == corr_values + 87 && id(m, corr_cells + 1) == corr_values + 64);
-    assert(id(m, corr_cells + 2) == corr_above && id(m, corr_cells + 3) == corr_dash);
+    assert(id(m, corr_cells + 2) == corr_above && id(m, corr_cells + 3) == corr_values);
+    assert(id(m, corr_cells + 4) == corr_values + corr_count - 1 && id(m, corr_cells + 5) == corr_dash);
     assert(correction(-400) == corr_values && correction(400) == corr_values + corr_count - 1);
     assert(correction(-401) == corr_below && id(m, percent) == big_digits + 11);
 }

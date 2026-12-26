@@ -10,8 +10,6 @@ namespace dpf_reader {
 enum { kTyreBytes = 10, kLampBytes = 9, kClutchBytes = 11, kListBytes = 12 };
 // clutches B to E come in the reply for clutch A, so they are not asked for
 const dpf::mask_t kFollowers = (dpf::mask_t(15) << dpf::fill_b) | (dpf::mask_t(15) << dpf::rapid_b);
-// computed from other readings, so not asked for either
-const dpf::mask_t kDerived = dpf::mask_t(1) << dpf::fuel_flow;
 struct Spec {
     const char* name;
     unsigned did, width;  // a did of zero is not read
@@ -67,16 +65,19 @@ struct Table {
             {"intake_temp", 0x580F, 1, false, 0.75, -48, -40, 150, {0, 0}},
             {"charge_temp", 0x59D4, 2, false, 0.0234375, -273.15, -40, 250, {0, 0}},
             {"ambient", 0x4201, 2, false, 0.0390625, 0, 500, 1200, {0, 0}},
-            // injection: rail pressures in bar; the MEVD172Y unit has no injected quantity or cylinder correction
-            {"inj_quantity", 0, 0, false, 1, 0, 0, 0, {0, 0}},
-            {"fuel_flow", 0, 0, false, 1, 0, 0, 0, {0, 0}},
+            // injection: fuel mass in tenths of a milligram, consumption in tenths of a litre an hour, rail
+            // pressures in bar, lambda in hundredths and cylinder roughness in hundredths of 1/s²
+            {"inj_quantity", 0x4522, 2, false, 0.2119478, 0, 0, 1500, {0, 0}},
+            {"fuel_flow", 0x4ABF, 2, false, 0.0389105, 0, 0, 1000, {0, 0}},
             {"rail", 0x58EF, 2, false, 0.005, 0, 0, 3000, {0, 0}},
             {"rail_target", 0x4AC4, 2, false, 0.005, 0, 0, 3000, {0, 0}},
-            {"avg_consumption", 0, 0, false, 1, 0, 0, 0, {0, 0}},
-            {"corr_1", 0, 0, false, 1, 0, 0, 0, {0, 0}},
-            {"corr_2", 0, 0, false, 1, 0, 0, 0, {0, 0}},
-            {"corr_3", 0, 0, false, 1, 0, 0, 0, {0, 0}},
-            {"corr_4", 0, 0, false, 1, 0, 0, 0, {0, 0}},
+            {"lambda", 0x5889, 2, false, 0.024414, 0, 0, 300, {0, 0}},
+            {"corr_1", 0x4A30, 2, true, 0.631593, 0, -2000, 2000, {0, 0}},
+            {"corr_2", 0x4A31, 2, true, 0.631593, 0, -2000, 2000, {0, 0}},
+            {"corr_3", 0x4A32, 2, true, 0.631593, 0, -2000, 2000, {0, 0}},
+            {"corr_4", 0x4A33, 2, true, 0.631593, 0, -2000, 2000, {0, 0}},
+            {"corr_5", 0x4A34, 2, true, 0.631593, 0, -2000, 2000, {0, 0}},
+            {"corr_6", 0x4A35, 2, true, 0.631593, 0, -2000, 2000, {0, 0}},
             // battery: voltages in tenths of a volt
             {"voltage", 0x586A, 2, false, 0.0025, 60, 0, 200, {0, 0}},
             {"voltage_dde", 0x58CD, 1, false, 1, 0, 0, 200, {0, 0}},

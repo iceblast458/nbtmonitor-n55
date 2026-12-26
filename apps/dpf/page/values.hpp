@@ -32,8 +32,8 @@ inline dpf::mask_t wanted_metrics(unsigned page) {
         return bit(boost) | bit(boost_target) | bit(turbo_speed) | bit(air_mass) | bit(intake_temp) |
                bit(charge_temp) | bit(ambient);
     if (page == injection_page)
-        return bit(rpm) | bit(inj_quantity) | bit(fuel_flow) | bit(rail) | bit(fuel_temp) | bit(avg_consumption) |
-               bit(rail_target) | bit(corr_1) | bit(corr_2) | bit(corr_3) | bit(corr_4);
+        return bit(inj_quantity) | bit(fuel_flow) | bit(rail) | bit(fuel_temp) | bit(lambda) | bit(rail_target) |
+               bit(corr_1) | bit(corr_2) | bit(corr_3) | bit(corr_4) | bit(corr_5) | bit(corr_6);
     if (page == battery_page)
         return bit(voltage) | bit(voltage_dde) | bit(current) | bit(battery_temp) | bit(alternator) |
                bit(outside_temp) | bit(battery_soc);

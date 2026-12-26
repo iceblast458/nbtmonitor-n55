@@ -60,7 +60,6 @@ public:
 
     // a clearing goes on when the page is left
     void restrictTo(dpf::mask_t mask) {
-        if (mask > dpf::all_metrics) fail(kLocal, "bad-demand");
         const dpf::mask_t own = (unlocking_ ? dpf::value_metrics : 0) |
                                 (listing_ ? dpf::value_metrics : dpf::bit(metric_));
         if (clearing_ || (waking_ || surveying_ ? mask != 0 : (mask & own) != 0)) return;

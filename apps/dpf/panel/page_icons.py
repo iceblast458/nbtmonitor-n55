@@ -130,3 +130,10 @@ def drop():
     pen.arc(19, 24, 10.3, -18, 198)
     pen.arc(19, 24, 5.5, 90, 170)
     return pen.result()
+
+
+def lambda_():
+    pen = new()
+    pen.line((6, 34), (18, 5), (22, 12), (12, 34))
+    pen.line((18, 20), (31, 34))
+    return pen.result()

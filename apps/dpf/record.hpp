@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// the DPF readings and the two lines the page and its diagnostic program exchange in RAM
+// the engine readings and the two lines the page and its diagnostic program exchange in RAM
 #ifndef APPS_DPF_RECORD_HPP
 #define APPS_DPF_RECORD_HPP
 #include <stddef.h>
@@ -15,7 +15,7 @@ enum Metric {
     since_hours, since_fuel, soot_measured, soot_model, regen_wanted, regen_locked, catalyst_temp, regen_status,
     rpm, coolant, fuel_temp, oil_pressure, oil_target, oil_level, oil_temp,
     boost, boost_target, turbo_speed, air_mass, intake_temp, charge_temp, ambient,
-    inj_quantity, fuel_flow, rail, rail_target, avg_consumption, corr_1, corr_2, corr_3, corr_4,
+    inj_quantity, fuel_flow, rail, rail_target, lambda, corr_1, corr_2, corr_3, corr_4, corr_5, corr_6,
     voltage, voltage_dde, current, battery_temp, alternator, outside_temp, battery_soc,
     tyre_fl, tyre_fr, tyre_rl, tyre_rr,  // tyres in tenths of a bar
     // the gearbox's adaptation of clutches A to E: fill pressures in mbar, then rapid fill times in ms
@@ -25,7 +25,7 @@ enum Metric {
 };
 typedef unsigned long long mask_t;  // one bit for each metric
 inline mask_t bit(unsigned metric) { return mask_t(1) << metric; }
-const mask_t all_metrics = (mask_t(1) << metric_count) - 1;
+const mask_t all_metrics = (mask_t(1) << (metric_count - 1)) * 2 - 1;
 const mask_t dpf_metrics = (mask_t(1) << metric_engine) - 1;
 // the single values of the engine control unit, without the tyre pressures and the fault codes
 const mask_t value_metrics = (mask_t(1) << metric_other) - 1;
@@ -59,6 +59,18 @@ inline bool number(const char*& p, long long& out, bool signed_value, long long 
         n = n * 10 + digit;
     } while (*p >= '0' && *p <= '9');
     out = negative ? -n : n;
+    return true;
+}
+
+inline bool unsigned_number(const char*& p, unsigned long long& out, unsigned long long limit = ~0ULL) {
+    if (*p < '0' || *p > '9' || (*p == '0' && p[1] >= '0' && p[1] <= '9')) return false;
+    unsigned long long n = 0;
+    do {
+        const unsigned digit = unsigned(*p++ - '0');
+        if (n > (limit - digit) / 10) return false;
+        n = n * 10 + digit;
+    } while (*p >= '0' && *p <= '9');
+    out = n;
     return true;
 }
 
@@ -106,11 +118,11 @@ inline int format_demand(char* line, size_t size, uint64_t ms, mask_t mask) {
 }
 
 inline bool parse_demand(const char* line, uint64_t& ms, mask_t& mask) {
-    long long stamp, bits;
+    unsigned long long stamp, bits;
     if (!line || strncmp(line, "D1", 2)) return false;
     const char* p = line + 2;
-    if (!detail::space(p) || !detail::number(p, stamp, false) || !stamp || !detail::space(p) ||
-        !detail::number(p, bits, false, (long long)all_metrics) || bits < 1 || *p++ != '\n' || *p) return false;
+    if (!detail::space(p) || !detail::unsigned_number(p, stamp) || !stamp || !detail::space(p) ||
+        !detail::unsigned_number(p, bits) || bits < 1 || *p++ != '\n' || *p) return false;
     ms = (uint64_t)stamp;
     mask = mask_t(bits);
     return true;

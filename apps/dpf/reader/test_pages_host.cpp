@@ -50,7 +50,7 @@ void testNothingYet() {
 // every value of the table is scaled into its plausible range, and the corrections keep their sign
 void testScales() {
     Table table = diesel();
-    assert(table.readable() == (dpf::all_metrics & ~(kFollowers | kDerived)));
+    assert(table.readable() == (dpf::all_metrics & ~kFollowers));
     Reading out;
     const std::vector<uint8_t> high = reply(table.at[dpf::corr_1], 0x807E);
     assert(decode(table.at[dpf::corr_1], &high[0], high.size(), out) == kValue && out.value == 38);

@@ -14,7 +14,7 @@ static Values design() {
         284, 7, 143, 245, 6, 521, 8, 0, 90, 154, 141, 284, 0, 0, 231, 0,
         1850, 88, 41, 32, 31, 42, 92,                       // engine
         2453, 2503, 112, 318, 24, 38, 1003,                 // turbo
-        184, 42, 942, 950, 65, 35, -80, 12, 33,             // injection
+        184, 42, 942, 950, 100, 35, -80, 12, 33, -150, 280, // injection
         144, 143, 6, 18, 32, -3, 82,                        // battery
         24, 24, 26, 24,                                     // tyres
         30, 168, 40, -17, 114, 75, 83, 44, 36, 21,          // gearbox
@@ -89,13 +89,13 @@ static void blankAndButtons() {
     sport_page::Dpf screen;
     unsigned empty[64], ids[64];
     screen.blank(empty);
-    assert(screen.first() == 32 && screen.count() == 33 && !screen.readings() && screen.program());
+    assert(screen.first() == 32 && screen.count() == 35 && !screen.readings() && screen.program());
     assert(id(empty, backdrop) == welcome_backdrop && id(empty, split_backdrop) == welcome_split);
     assert(id(empty, moving) == tyre_pictures && id(empty, picture) == tyre_pictures + tyre_block);
     assert(id(empty, load) == tyre_pictures + 2*tyre_block && id(empty, photo) == tyre_pictures + 3*tyre_block);
     assert(id(empty, soot_cells) == monitor_digits + 11 && id(empty, soot_cells+2) == monitor_digits + 22);
     assert(id(empty, percent) == tyre_colours && id(empty, percent+1) == tyre_colours + 6u);
-    assert(id(empty, percent+2) == tyre_colours + 12u && id(empty, corr_cells) == corr_blank);
+    assert(id(empty, percent+2) == tyre_colours + 12u && id(empty, corr_cells + 5) == corr_blank);
     // the backdrops and the large pictures are written before the figures
     for (unsigned slot = backdrop; slot <= last_slot; ++slot) {
         const bool large = slot <= load || slot == picture || slot == moving;

@@ -43,11 +43,11 @@ void testPages() {
     assert(at[dpf::boost].value == 1056 && at[dpf::boost_target].value == 1021 && at[dpf::turbo_speed].value == 38);
     assert(at[dpf::air_mass].value == 44 && at[dpf::intake_temp].value == 44);
     assert(at[dpf::charge_temp].value == 48 && at[dpf::ambient].value == 1008);
-    run.until(injection, 2);
+    run.until(injection, 3);
     assert(at[dpf::inj_quantity].value == 53 && at[dpf::rail].value == 315 && at[dpf::rail_target].value == 320);
-    assert(at[dpf::avg_consumption].value == 18 && at[dpf::corr_1].value == -42 && at[dpf::corr_2].value == 38);
+    assert(at[dpf::lambda].value == 100 && at[dpf::corr_1].value == -42 && at[dpf::corr_2].value == 38);
     assert(at[dpf::corr_3].value == -5 && at[dpf::corr_4].value == 5);
-    assert(at[dpf::fuel_flow].value == 6);  // 0.6 l/h at idle, as the car's own consumption counter gave
+    assert(at[dpf::corr_5].value == -31 && at[dpf::corr_6].value == 29 && at[dpf::fuel_flow].value == 6);
     run.until(battery, 4);
     assert(at[dpf::voltage].value == 133 && at[dpf::voltage_dde].value == 131 && at[dpf::current].value == 0);
     assert(at[dpf::battery_temp].value == 17 && at[dpf::alternator].value == 27);
