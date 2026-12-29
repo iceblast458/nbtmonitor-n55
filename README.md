@@ -7,14 +7,14 @@ unit. Not for NBT Evo, CIC or EntryNav.
 The pages live on the factory screen under **MENU → Vehicle information → NBTmonitor**. No tablet and no OBD dongle is
 left in the car.
 
-> **Status:** the C++ and panel host tests and the source-rule checks pass, and the QNX reader, page library and
-> Windows installer were built on 26 December 2026. The iDrive pages and installer are in French; all 1378 fault
-> labels were reviewed and rewritten as concise French forms (see the
-> [French review report](docs/review/revue-libelles-defauts-n55.html)). The installer unit suite passes all 16 checks
-> under MSYS2; its fake head unit records the installer's chmod results and, where Windows cannot create a link, its
-> symlink probes. The page library was linked against link-only stubs carrying the exact framework symbols of the
-> upstream v1.0 release because the real head-unit libraries are not on this PC. **This N55 build has not been run on
-> QNX or on a car**; read [What is not verified](apps/dpf/README.md#what-is-not-verified) before using it.
+> **Status:** the C++ and panel host tests and the source-rule checks passed on the build PC, and the installer unit
+> suite passes all 16 checks. The iDrive pages and installer are in French; all 1378 fault labels were reviewed and
+> rewritten as concise French forms (see the [French review report](docs/review/revue-libelles-defauts-n55.html)).
+> On 28 December 2026 the fork was rebuilt against the two real framework libraries taken from its own NBT, installed
+> on that first-generation NBT and tested with the car stationary. The head unit loaded the page, the reader returned
+> live values for the seven pages and the owner confirmed that everything worked. **It has not been road-tested** and
+> its scales have not been compared value by value with ISTA; read [Verification status](apps/dpf/README.md#verification-status)
+> and the [validation report](docs/VALIDATION-N55-2026-12-28.md) before using it.
 
 ![Injection page](docs/images/screens/injection.png)
 
@@ -82,7 +82,8 @@ car.
 
 - **First-generation NBT (Next Big Thing) only.** Not for NBT Evo (any version), CIC or EntryNav.
 - Tailored to a **BMW F10 with the N55 petrol engine and MEVD172Y DME** (here: 535i xDrive). The identifiers, scales
-  and fault texts come from the MEVD172Y SGBD documentation; they still have to be confirmed on the car.
+  and fault texts come from the MEVD172Y SGBD documentation. The identifiers were exercised on the car on
+  28 December 2026 at rest; the exact accuracy of every scale against ISTA is still to be checked.
 - Welcome, Gearbox and the car drawing come from upstream NBTmonitor, which was used on an F10 with a B47 diesel. Their
   notes are in [apps/dpf/README.md](apps/dpf/README.md).
 - Not all values have been compared with a tester (ISTA). Fault codes are shown read-only.
@@ -119,10 +120,11 @@ single file `build/installer/NBTmonitor-Installer.exe` with:
 npm run dist
 ```
 
-This PC's QNX build output is in `build/installer/NBTmonitor-Installer.exe` (ignored by Git). To link the page library
-without the real `local/hmi-libs`, it was matched against the 66 imports of the upstream v1.0 `symbols.txt`; all 17
-framework imports belong to the same two framework libraries. The stubs are link tools only and are not shipped in
-the payload. The resulting binary must still be tried on the car with the same care as any untested build.
+The validated 28 December rebuild was linked against the real `libAppFramework.A.so` and `libCoreFramework.A.so`
+read from the NBT in `/opt/hmi/lib`. Its `libDpf.so` has the same SHA-256 as the earlier transfer build, whose
+link-only stubs exported the same framework symbols. The stubs were never shipped in the payload. Build outputs and
+the framework libraries remain ignored by Git and are not part of the source archive; see the
+[validation report](docs/VALIDATION-N55-2026-12-28.md) for the measured limits of that rebuild.
 
 The QNX reader and page library contain the PolyForm Noncommercial MOST client. Use and share builds for noncommercial
 purposes only, with the source code and [docs/NOTICE.md](docs/NOTICE.md).
@@ -138,8 +140,11 @@ npm test
 ```
 
 The host suite compiles the page and reader tests on the PC; the Python panel test is run separately in `apps/dpf/panel`.
-It does not replace a test on a car or on QNX. On this Windows PC the installer's unit suite passed all 16 checks under
-MSYS2. Its fake head unit records chmod results and link probes so the Windows host does not hide either check.
+It does not replace a test on a car or on QNX. The installer's unit suite passed all 16 checks on both Windows
+environments used for this fork; its fake head unit records chmod results and link probes so the Windows host does
+not hide either check. On the validation laptop the rules check and the 16 installer tests were replayed, but the
+native C++ host suite and the panel test were not: that laptop has no native `g++`/MSYS2. The first stationary run on
+the real NBT is recorded in the [validation report](docs/VALIDATION-N55-2026-12-28.md).
 
 ## Credits and license
 

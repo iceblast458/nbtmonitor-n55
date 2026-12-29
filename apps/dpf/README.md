@@ -21,7 +21,7 @@ selects. They are not readings or photos from a car. See the [main README](../..
 | Injection | injected quantity, fuel flow, rail pressure and target, fuel temperature, lambda, and six per-cylinder roughness values |
 | Battery | voltage and engine voltage, current, temperatures, alternator current, state of charge |
 | Gearbox | clutch A–E fill pressures in mbar and rapid fill times in ms |
-| Fault codes | five stored DME codes per screen with code, English short text and status; read-only |
+| Fault codes | five stored DME codes per screen with code, French short text and status; read-only |
 
 A value shown as `--` is missing or was refused. The last reading normally stays up to a minute while the page is open;
 Welcome and Gearbox keep their readings as described by upstream. Correction values use green up to ±2.50 1/s² and
@@ -52,7 +52,8 @@ clearing state were removed from both the page and the reader. No request from t
 ## Values and their sources
 
 The scales below come from the MEVD172Y SGBD documentation (`mevd172y.prg`), data services 22 and 2C. They are
-programmed in `reader/table.hpp` and repeated in `dids.cfg`; they were not measured against another diagnostic tool.
+programmed in `reader/table.hpp` and repeated in `dids.cfg`. The first live exchanges were received on the car at
+rest on 28 December 2026; the scales have not yet been compared value by value against another diagnostic tool.
 
 | Page | Value | DID | Bytes | Conversion as stored |
 |---|---|---|---|---|
@@ -107,24 +108,30 @@ requests go to their own units as listed under Pages. The reader log is `/fs/ram
 first value (`nbt_dpf got name=value`), each refused identifier and each list request. A one-time survey of all
 identifiers exists in source but is switched off.
 
-## What is not verified
+## Verification status
 
-- **This fork has not been driven or tested on a car.** The C++ host suite, the generated layout and the image checks
-  pass on a PC. The QNX reader, page library and archives were built with QNX SDP 6.5, but the head-unit framework
-  libraries were not present locally: `libDpf.so` was linked with temporary stubs exporting the same 17 framework
-  symbols as upstream v1.0. Its 66 imports and their provider map are identical to upstream's `symbols.txt`, and the
-  stubs are not shipped. A run on QNX and a car test are still required.
-- **All MEVD172Y DIDs and scales come from the SGBD documentation**, not from a live MEVD172Y exchange. A wrong or
-  refused reading shows `--`; check `/fs/ram3/dpf-reader.log` (`got`, `skipped=denied`, `skipped=width`,
-  `skipped=out-of-range`).
+- **Stationary test on the real NBT passed on 28 December 2026.** The app was rebuilt against the genuine
+  `libAppFramework.A.so` and `libCoreFramework.A.so` read from its own head unit, installed and restarted through
+  ZGW. iDrive loaded the page, `nbt_dpf` served all seven pages and the owner confirmed that everything worked. The
+  installer reported `working`, with the startup proofs `proven` and `displayed`. **The car has not been driven for
+  this test** and the result below is detailed in the
+  [validation report](../../docs/VALIDATION-N55-2026-12-28.md).
+- **All MEVD172Y DIDs and scales come from the SGBD documentation.** A first set of live replies was received at
+  rest for Welcome, Engine, Turbo, Injection, Battery, Gearbox and Fault codes. Their values have not been checked
+  against ISTA. In that run lambda (`5889`) was skipped as `out-of-range`; a missing or refused value shows `--`.
+  Check `/fs/ram3/dpf-reader.log` (`got`, `skipped=denied`, `skipped=width`, `skipped=out-of-range`).
 - **The fault texts are a translation.** All 1378 entries were reviewed against the German SGBD and corrected, but they
   remain this fork's French wording and are not BMW's official ISTA text. Use the review report for the complete wording;
   the short texts embedded in the page are concise forms for the screen. Check ISTA when a code appears.
-- **Fault-code reading** uses the same UDS request that the MEVD172Y SGBD lists for `FS_LESEN`; it was not yet tried on
-  the car. Fault clearing is deliberately unavailable.
-- **Welcome, Gearbox and the car drawing** are unchanged upstream features. Their original notes (CDS feed names,
-  interior-light DID, tyre offset, gearbox comparison) remain unverified here.
-- **Moving pictures** (engine and turbo spin) and transition timings have not been checked on a head unit.
+- **Fault-code reading** uses the same UDS request that the MEVD172Y SGBD lists for `FS_LESEN`. On the first car test
+  the DME returned six stored entries; they have not been interpreted against ISTA. Fault clearing is deliberately
+  unavailable.
+- **Welcome, Gearbox and the car drawing** are unchanged upstream features. Their requests answered on the car in
+  the stationary test, including the five fill and five rapid-fill gearbox values. The CDS feeds for `sensors.doors`
+  and `sensors.trunk` often timed out and came back intermittently, which may leave part of the drawing incomplete.
+  The gearbox and tyre values have not been compared with another tool.
+- **Moving pictures** (engine and turbo spin) and transition quality have not been validated on the road; the first
+  run only showed that the pages were drawn and accepted input while stationary.
 
 ## Build and install
 
