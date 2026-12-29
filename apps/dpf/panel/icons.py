@@ -2,7 +2,6 @@
 # the line icons of the cards and of the toolbar buttons
 from math import cos, radians, sin
 
-from draw import font
 from shapes import Pen
 
 TINT = "#bcc4cf"
@@ -80,12 +79,12 @@ def toolbar_battery():
     return pen.result()
 
 
-# the welcome page: the maker's hexagon
+# the welcome page: a house
 def toolbar_welcome():
     pen = button()
-    corners = [(26 + 19*cos(radians(a)), 20 + 19*sin(radians(a))) for a in range(-90, 270, 60)]
-    pen.outline(*corners)
-    pen.draw.text((104, 82), "HU", pen.color, font=font(76, "Bold"), anchor="mm")
+    pen.line((6, 22), (26, 6), (46, 22))
+    pen.line((11, 20), (11, 34), (41, 34), (41, 20))
+    pen.line((22, 34), (22, 24), (30, 24), (30, 34))
     return pen.result()
 
 

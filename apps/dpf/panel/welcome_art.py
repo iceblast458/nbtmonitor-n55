@@ -1,10 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# the backdrops of the welcome page: how the app is used, who made it and where to find the maker
-from math import cos, radians, sin
-
+# the backdrops of the welcome page: the car and how the app is used
 from PIL import Image, ImageDraw
 
-from draw import font, GRAY, WHITE
+from draw import font, WHITE
 from parts import AMBER
 from shapes import Pen, fewer_shades
 import car_art
@@ -16,8 +14,7 @@ STEPS = (("Choisissez une page avec", "les boutons de gauche."),
          ("Codes défaut : appuyez", "encore pour la suite."),
          ("La dernière page ouverte", "revient à la prochaine visite."))
 PAGES = ("Moteur", "Turbo", "Injection", "Batterie", "Boîte", "Défauts")
-LINK = "www.tiktok.com/@hucraftro"
-TEXT, LINE = "#dfe4ea", (96, 106, 120, 200)
+TEXT = "#dfe4ea"
 
 
 def write(image, x, baseline, words, size, color=WHITE, weight="Medium", anchor="ls"):
@@ -37,34 +34,11 @@ def how_to(image):
         write(image, 54, top + 42, lines[1], 22, TEXT)
 
 
-def hexagon(middle, radius):
-    return [(middle + radius*cos(radians(a)), middle + radius*sin(radians(a))) for a in range(-90, 270, 60)]
-
-
-def logo(size=66):
-    scale = size/68
-    pen = Pen(size, size, "#d7dde5", 2.6*scale)
-    pen.draw.polygon(pen.scaled(hexagon(34*scale, 33*scale)), (22, 27, 38, 255))
-    pen.outline(*hexagon(34*scale, 32*scale))
-    pen.draw.text((136*scale, 124*scale), "HU", WHITE, font=font(round(136*scale), "Bold"), anchor="mm")
-    under = ((21, 47), (49, 47), (45, 52), (17, 52))
-    pen.draw.polygon(pen.scaled([(x*scale, y*scale) for x, y in under]), (226, 40, 46, 255))
-    return pen.result()
-
-
-def signature(image):
-    ImageDraw.Draw(image).line([(18, 302), (image.width - 18, 302)], LINE, 1)
-    image.alpha_composite(logo(), (18, 307))
-    write(image, 96, 329, "Développé par", 22, GRAY)
-    write(image, 96, 366, "HUCraft", 37, WHITE, "Bold")
-    write(image, min(1006, image.width - 18), 350, LINK, 23, WHITE, "Bold", "rs")
-
-
 def page_marks(image):
     drawn = (icons.toolbar_engine(), icons.toolbar_turbo(), icons.toolbar_injector(),
              icons.toolbar_battery(), icons.toolbar_gearbox(), icons.toolbar_faults())
     for i, (name, icon) in enumerate(zip(PAGES, drawn)):
-        middle = 290 + 66*i
+        middle = image.width // 2 + (2*i - len(PAGES) + 1)*33
         image.alpha_composite(icon.resize((44, 34), Image.Resampling.LANCZOS), (middle - 22, 306))
         write(image, middle, 367, name, 17, "#c3cad3", "Medium", "ms")
 
@@ -75,7 +49,6 @@ def backdrop(lights):
     image = car_art.layer("car")
     car_art.unlit_lamps(image)
     how_to(image)
-    signature(image)
     page_marks(image)
     image = fewer_shades(image, 20, 10)
     if lights:
@@ -89,5 +62,4 @@ def backdrop(lights):
 def split_backdrop():
     image = Image.new("RGBA", (690, 374))
     how_to(image)
-    signature(image)
     return fewer_shades(image, 20, 10)
