@@ -26,20 +26,29 @@ bool setup() {
     return ok;
 }
 
+// the page replaces its demand file on every tick: retry a short race instead of leaving the car without readings
+inline int readDemand(long long now_ms, dpf::mask_t& mask, unsigned& misses) {
+    if (demand(now_ms, mask)) { misses = 0; return 1; }
+    if (++misses >= 50) return -1;
+    usleep(10000);
+    return 0;
+}
+
 Status run(Transport& tunnel, const Table& table) {
     const long long begun_ms = nowMs();
     long long wanted_ms = begun_ms;
     Samples samples;
     Diagnostics diagnostics;
     bool started = false, active = false, shown = false;
+    unsigned invalid = 0;
     dpf::mask_t asked = 0;
     while (!stopping) {
         const long long now_ms = nowMs();
         dpf::mask_t mask;
-        if (!demand(now_ms, mask) || now_ms < wanted_ms) {
-            fprintf(stderr, "nbt_dpf invalid demand or clock\n");
-            return kLocal;
-        }
+        int offer;
+        while (!(offer = readDemand(now_ms, mask, invalid))) {}
+        if (offer < 0) { fprintf(stderr, "nbt_dpf invalid demand or clock\n"); return kLocal; }
+        if (now_ms < wanted_ms) wanted_ms = now_ms;
         const bool want = mask != 0;
         if (want && mask != asked) {
             asked = mask;
