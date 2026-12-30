@@ -12,7 +12,7 @@ namespace dpf {
 // the first metric_engine readings are the filter's, then come the ones of the engine, turbo, injection and battery
 enum Metric {
     soot, ash, since_km, filter_temp, pressure_diff, interval_km, regen_count, interrupted,
-    since_hours, since_fuel, soot_measured, soot_model, regen_wanted, regen_locked, catalyst_temp, regen_status,
+    since_hours, soot_measured, soot_model, regen_wanted, regen_locked, catalyst_temp, regen_status,
     rpm, coolant, fuel_temp, oil_pressure, oil_target, oil_level, oil_temp,
     boost, boost_target, turbo_speed, air_mass, intake_temp, charge_temp, ambient,
     inj_quantity, fuel_flow, rail, rail_target, lambda, corr_1, corr_2, corr_3, corr_4, corr_5, corr_6,
@@ -20,7 +20,7 @@ enum Metric {
     tyre_fl, tyre_fr, tyre_rl, tyre_rr,  // tyres in tenths of a bar
     // the gearbox's adaptation of clutches A to E: fill pressures in mbar, then rapid fill times in ms
     fill_a, fill_b, fill_c, fill_d, fill_e, rapid_a, rapid_b, rapid_c, rapid_d, rapid_e,
-    cabin_light, fault_count, metric_count,
+    gearbox_oil, cabin_light, fault_count, metric_count,
     metric_engine = rpm, metric_other = tyre_fl
 };
 typedef unsigned long long mask_t;  // one bit for each metric
@@ -31,6 +31,7 @@ const mask_t dpf_metrics = (mask_t(1) << metric_engine) - 1;
 const mask_t value_metrics = (mask_t(1) << metric_other) - 1;
 const mask_t tyre_metrics = mask_t(15) << tyre_fl;
 const mask_t clutch_metrics = mask_t(1023) << fill_a;
+const mask_t gearbox_metrics = clutch_metrics | bit(gearbox_oil);
 // the values an F10 B47 refused until its extended session had been asked for: they alone decide whether to ask
 // for it, since another value of the filter may answer without it
 const mask_t locked_metrics = (mask_t(1) << soot) | (mask_t(1) << ash) | (mask_t(1) << since_km) |

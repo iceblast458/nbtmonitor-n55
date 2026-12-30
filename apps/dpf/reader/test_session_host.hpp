@@ -61,6 +61,7 @@ const uint8_t refused[] = {0xF0, 0x63, 0x7F, 0x31, 0x22}, pending[] = {0xF0, 0x6
 // a raw value inside the plausible range of every metric of the table, the default one unless given
 inline unsigned long plausible(unsigned metric, const Table& table = Table()) {
     if (metric == dpf::cabin_light) return 1;
+    if (metric == dpf::gearbox_oil) return 100;
     if (metric >= dpf::metric_other) return metric == dpf::fault_count ? 2 : 2300;
     if (metric >= dpf::metric_engine) {
         const Spec& spec = table.at[metric];

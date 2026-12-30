@@ -63,10 +63,10 @@ static void recalls() {
     read.recall(last, 10300, 10000);
     unlink(path);
     up.recall(last, 500000, 0);
-    assert(up.value(dpf::soot) == 5 && !up.has(dpf::ash) && !up.has(dpf::coolant) && !up.link());
+    assert(up.value(dpf::soot) == 5 && !up.has(dpf::ash) && !up.has(dpf::rpm) && !up.link());
     later.recall(last, 500000 + hold_ms - 1, 500000);
     over.recall(last, 500000 + hold_ms, 500000);
-    assert(later.has(dpf::soot) && !over.has(dpf::soot) && over.has(dpf::tyre_fl));
+    assert(later.has(dpf::soot) && !over.has(dpf::soot) && over.has(dpf::fill_b));
     // the cabin light is only ever the present one
     last[dpf::cabin_light].stamp_ms = 10200;
     Values dark;
@@ -96,6 +96,7 @@ static void demands() {
         every |= wanted_metrics(page);
     }
     assert(every == (dpf::all_metrics & ~dpf::dpf_metrics));
+    unlink(path);  // Windows rename does not replace an existing file as POSIX rename does
     Values().demand(5200, battery_page, path);
     file = fopen(path, "r");
     assert(file && fgets(line, sizeof line, file));

@@ -86,7 +86,8 @@ def main(folder, images):
     binary = dump_tool(folder)
     for name, scene in (("welcome", "welcome"), ("welcome-lights", "lights"), ("welcome-doors", "doors"),
                         ("welcome-low", "low"), ("welcome-dome", "dome"), ("welcome-hood", "hood"),
-                        ("welcome-boot", "boot"), ("welcome-open", "open"), ("faults", "faults")):
+                        ("welcome-boot", "boot"), ("welcome-open", "open"), ("faults", "faults"),
+                        ("faults-clear", "clear")):
         chosen = models(binary, folder, scene)
         compose(panel, chosen, words=texts(binary, folder, scene)).save(images / f"{name}.png")
     for page in ("engine", "turbo", "injection", "battery"):

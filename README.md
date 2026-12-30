@@ -14,14 +14,15 @@ left in the car.
 > on that first-generation NBT and tested with the car stationary. The head unit loaded the page, the reader returned
 > live values for the seven pages and the owner confirmed that everything worked. **It has not been road-tested** and
 > its scales have not been compared value by value with ISTA; read [Verification status](apps/dpf/README.md#verification-status)
-> and the [validation report](docs/VALIDATION-N55-2026-12-28.md) before using it.
+> and the [validation report](docs/VALIDATION-N55-2026-12-28.md) before using it. The later additions of gearbox oil
+> temperature and confirmed fault clearing are covered by host and layout tests, but have not yet been tried on a car.
 
 ![Injection page](docs/images/screens/injection.png)
 
 ## What it does
 
-The reader asks the engine control unit for values while a page is on screen. It writes no settings and the fault-code
-page is read-only: the clearing service has been removed from both the page and the reader.
+The reader asks the engine control unit and gearbox for values while a page is on screen. It writes no settings. The
+fault-code page can clear all stored codes in the DME only after an explicit multi-press confirmation.
 
 | Page | What it shows |
 |---|---|
@@ -30,8 +31,8 @@ page is read-only: the clearing service has been removed from both the page and 
 | **Turbo** | boost pressure and its target, air mass, intake and charge air temperatures, ambient pressure |
 | **Injection** | injected quantity, fuel consumption in l/h, rail pressure, lambda, rail target, fuel temperature, and the six cylinders' roughness |
 | **Battery** | state of charge, voltage, current, battery and outside temperature, alternator current |
-| **Gearbox** | fill pressures and rapid fill times of clutches A to E (8-speed automatic) |
-| **Fault codes** | the engine control unit's stored codes, five at a time, with a concise French short text and status |
+| **Gearbox** | clutch A to E fill pressures and rapid fill times, plus gearbox oil temperature from the EGS |
+| **Fault codes** | the engine control unit's stored codes, five at a time, with a concise French short text and status; optional confirmed clearing |
 
 The **DPF** and **Statistics** pages of the diesel app are gone, because an N55 has no particulate filter. The toolbar
 therefore has seven buttons. Pressing **Fault codes** again shows the next five codes and wraps around.
@@ -52,11 +53,17 @@ therefore has seven buttons. Pressing **Fault codes** again shows the next five 
 - **Six-cylinder petrol Injection page.** Laufunruhe `4A30`–`4A35` is shown for cylinders 1 to 6 in 1/s², lambda in
   the fifth card, consumption read directly from the DME instead of the removed four-cylinder diesel formula. The page
   has a new six-injector rail picture.
-- **Read-only fault codes.** 1378 codes of the MEVD172Y `FORTTEXTE` table have a French short text. The confirmation
-  dialog, bin icon, `14 FF FF FF` request and `/fs/ram3/dpf-clear` file are removed. Nothing in this app can erase a
-  fault memory. The French short texts are concise on-screen forms with the complete reviewed French wording in the
-  [review report](docs/review/revue-libelles-defauts-n55.html).
-- **Host tests and previews** cover the new six-cylinder page, the 64-bit demand mask, the read-only fault page and the
+- **Gearbox oil temperature.** The EGS at diagnostic address `0x18` is asked for DID `DA12`; the 16-bit reply minus 48
+  is shown in °C as **Huile BVA** on the Gearbox page. The raw 53–58 °C replies from this car were already checked
+  with a separate diagnostic reader on 20 December.
+- **Confirmed fault clearing.** Reading stays passive until the driver asks to clear. After the last page of codes,
+  press the Fault codes button again: it becomes a bin. Press it to arm, press again to show the French confirmation,
+  then press again after two seconds to send UDS `14 FF FF FF` once to the engine control unit. The reader removes the
+  one-shot request, clears, then reads the list again. A fault still present returns. This clears the DME only; it is
+  not a repair and the service is not yet validated on the car. 1378 MEVD172Y `FORTTEXTE` entries have French short
+  texts in the [review report](docs/review/revue-libelles-defauts-n55.html).
+- **Host tests and previews** cover the new six-cylinder page, the 64-bit demand mask, the gearbox oil-temperature
+  label, the fault-clear dialog and presses, and the
   generated images. `tools/check/check_rules.py` reports no problems.
 
 ## Preview of the pages
@@ -86,7 +93,8 @@ car.
   28 December 2026 at rest; the exact accuracy of every scale against ISTA is still to be checked.
 - Welcome, Gearbox and the car drawing come from upstream NBTmonitor, which was used on an F10 with a B47 diesel. Their
   notes are in [apps/dpf/README.md](apps/dpf/README.md).
-- Not all values have been compared with a tester (ISTA). Fault codes are shown read-only.
+- Not all values have been compared with a tester (ISTA). Fault clearing is a real write to the DME memory and must
+  be used only after the relevant fault has been understood or repaired.
 - The project is experimental and comes with no warranty. Do not operate the pages while driving.
 
 ## Install with the installer

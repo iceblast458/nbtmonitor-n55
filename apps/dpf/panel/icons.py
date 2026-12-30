@@ -105,3 +105,14 @@ def toolbar_gearbox():
             pen.circle(x, y, 2.8)
     pen.line((14, 20), (38, 20))
     return pen.result()
+
+
+# clear the fault codes: a bin
+def toolbar_clear():
+    pen = button()
+    pen.line((14, 11), (38, 11))
+    pen.line((21, 11), (21, 6), (31, 6), (31, 11))
+    pen.line((17, 11), (19, 35), (33, 35), (35, 11))
+    for x in (23, 29):
+        pen.line((x, 17), (x, 29))
+    return pen.result()

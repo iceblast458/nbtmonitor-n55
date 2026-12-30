@@ -17,9 +17,10 @@ public:
     static unsigned model(unsigned i) { return entry_texts + i; }
 
     // screen: which rows of fault codes, five at a time
-    void compose(unsigned page, const dpf::Faults& faults, unsigned screen, const Values& values = Values()) {
+    void compose(unsigned page, const Scene& scene, const dpf::Faults& faults, unsigned screen,
+                 const Values& values = Values()) {
         clear();
-        if (page == faults_page) rows(faults, screen);
+        if (page == faults_page && scene.dialog == no_dialog) rows(faults, screen);
         if (page == gearbox_page) clutches(values);
     }
     // the screens the fault table needs for its codes
@@ -55,10 +56,10 @@ private:
                      first / fault_rows + 1, pages(listed));
     }
 
-    // five fill pressures in mbar, then five rapid fill times in ms; the units are drawn on the page
+    // five fill pressures in mbar, five rapid fill times in ms and the gearbox oil temperature in degrees Celsius
     void clutches(const Values& v) {
-        for (unsigned i = 0; i < 10; ++i) {
-            const unsigned metric = dpf::fill_a + i;
+        for (unsigned i = 0; i < 11; ++i) {
+            const unsigned metric = i < 10 ? unsigned(dpf::fill_a) + i : unsigned(dpf::gearbox_oil);
             char* out = slot(clutch_texts + i);
             // two spaces for each missing digit put the figures against their unit
             char figure[16] = "--";

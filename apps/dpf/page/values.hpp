@@ -24,7 +24,7 @@ inline dpf::mask_t wanted_metrics(unsigned page) {
     using namespace dpf;
     if (page == welcome_page) return tyre_metrics | bit(cabin_light);
     if (page == faults_page) return bit(fault_count);
-    if (page == gearbox_page) return clutch_metrics;
+    if (page == gearbox_page) return gearbox_metrics;
     if (page == engine_page)
         return bit(rpm) | bit(coolant) | bit(fuel_temp) | bit(oil_pressure) | bit(oil_target) | bit(oil_level) |
                bit(oil_temp);
@@ -80,7 +80,7 @@ public:
 
     // the reader works while this line is fresh and reads the metrics in its mask
     void demand(uint64_t ms, unsigned page, const char* path = RAM3_DPF_DEMAND) const {
-        char line[48], temporary[96];
+        char line[80], temporary[96];
         const int size = dpf::format_demand(line, sizeof line, ms, wanted_metrics(page));
         if (size <= 0 || snprintf(temporary, sizeof temporary, "%s.new", path) >= int(sizeof temporary)) return;
         const int fd = open(temporary, O_WRONLY | O_CREAT | O_TRUNC, 0644);
@@ -96,7 +96,7 @@ private:
         using namespace dpf;
         if (!last.stamp_ms || metric == cabin_light) return false;
         const uint64_t from = last.stamp_ms > shown_ms ? last.stamp_ms : shown_ms;
-        return !shown_ms || ((tyre_metrics | clutch_metrics) & bit(metric)) || ms < from + uint64_t(hold_ms);
+        return !shown_ms || ((tyre_metrics | gearbox_metrics) & bit(metric)) || ms < from + uint64_t(hold_ms);
     }
     uint64_t since_ms_;
     bool live_;

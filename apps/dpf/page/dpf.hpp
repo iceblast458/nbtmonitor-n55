@@ -3,8 +3,8 @@
 #ifndef APPS_DPF_PAGE_DPF_HPP
 #define APPS_DPF_PAGE_DPF_HPP
 #include "apps/dpf/home.h"
+#include "apps/dpf/page/actions.hpp"
 #include "apps/dpf/page/car.hpp"
-#include "apps/dpf/page/codes.hpp"
 #include "apps/dpf/page/models.hpp"
 #include "apps/dpf/page/texts.hpp"
 #include "platform/sport-page/sport-page.hpp"
@@ -13,7 +13,7 @@ namespace sport_page {
 class Dpf : public Screen {
 public:
     Dpf() : page_(dpf_page::welcome_page), beat_(0), rows_(0), since_ms_(0), now_ms_(0), shown_ms_(0),
-            values_(), last_(), faults_(), last_faults_(), car_(), texts_() {}
+            values_(), last_(), faults_(), last_faults_(), car_(), actions_(), texts_() {}
     unsigned first() const { return dpf_page::Models::start; }
     unsigned count() const { return dpf_page::Models::size; }
     unsigned readings() const { return 0; }
@@ -39,6 +39,7 @@ public:
         since_ms_ = shown_ms_ = 0;
         values_ = dpf_page::Values();
         faults_ = dpf::Faults();
+        actions_.cancel();
     }
     // the first button: the welcome page
     void flag() { pick(dpf_page::welcome_page); }
@@ -49,6 +50,7 @@ public:
             return;
         }
         rows_ = 0;
+        actions_.cancel();
         shown_ms_ = 0;
         page_ = page;
     }
@@ -60,6 +62,7 @@ public:
         values_.demand(ms, page_);
         if (page_ == dpf_page::faults_page) faults_ = dpf_page::read_faults(since_ms_, ms);
         if (faults_.stamp_ms) last_faults_ = faults_;
+        if (page_ == dpf_page::faults_page) actions_.step(ms, faults_);
     }
     // each refresh is one beat of what moves
     void select(const SportData&, unsigned* ids) {
@@ -67,7 +70,7 @@ public:
         dpf_page::Values shown = values_;
         shown.recall(last_, now_ms_, shown_ms_);
         copy(dpf_page::Models(shown, page_, ++beat_, scene), ids);
-        texts_.compose(page_, listed(), rows_, shown);
+        texts_.compose(page_, scene, listed(), rows_, shown);
     }
     // the backdrop and the large pictures, so that a page picked is there before its figures
     bool early(unsigned i) const {
@@ -83,15 +86,19 @@ public:
     unsigned textModel(unsigned i) const { return dpf_page::Texts::model(i); }
     const char* text(unsigned i) const { return texts_.at(i); }
     unsigned iconModel() const { return dpf_page::faults_button; }
-    unsigned icon() const { return dpf_page::faults_icon; }
+    unsigned icon() const { return actions_.armed() ? dpf_page::clear_icon : dpf_page::faults_icon; }
 
 private:
-    // the next five codes, then the first five again
+    // the next five codes first; after the last ones the button turns into the bin, and the bin asks
     void faultsAgain() {
-        const unsigned pages = dpf_page::Texts::pages(listed().listed());
-        rows_ = pages > 1 ? (rows_ + 1) % pages : 0;
+        if (!actions_.armed() && rows_ + 1 < dpf_page::Texts::pages(listed().listed())) {
+            ++rows_;
+            return;
+        }
+        rows_ = 0;
+        actions_.press();
     }
-    // the fault codes read last show while the next list is on its way
+    // the fault codes read last show while the next list is on its way; only a fresh one can be cleared
     const dpf::Faults& listed() const {
         const bool held = !shown_ms_ || now_ms_ < shown_ms_ + uint64_t(dpf_page::hold_ms);
         return !faults_.stamp_ms && held ? last_faults_ : faults_;
@@ -104,6 +111,7 @@ private:
         scene.boot = car_.boot();
         scene.turns = car_.lit(now_ms_);
         scene.cabin = values_.has(dpf::cabin_light) && values_.value(dpf::cabin_light) != 0;
+        scene.dialog = actions_.dialog();
         return scene;
     }
     unsigned page_, beat_, rows_;
@@ -112,6 +120,7 @@ private:
     dpf::Sample last_[dpf::metric_count];  // the last reading of each value, kept from one visit to the next
     dpf::Faults faults_, last_faults_;
     dpf_page::Car car_;
+    dpf_page::Actions actions_;
     dpf_page::Texts texts_;
 };
 }

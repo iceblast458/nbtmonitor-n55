@@ -15,7 +15,7 @@ inline void Session::finish(long long now_ms, const char* skipped) {
         event_.error = skipped;
         return;
     }
-    if (waking_ || surveying_ || listing_) {
+    if (waking_ || surveying_ || clearing_ || listing_) {
         event_.size = sample_.size;
         memcpy(event_.data, sample_.data, sizeof event_.data);
         return;
@@ -33,7 +33,7 @@ inline void Session::skip(long long now_ms, const char* error, const uint8_t* fr
     event_.size = frame ? unsigned(size) : 0;
     if (frame) memcpy(event_.data, frame, size < kDataBytes ? size : size_t(kDataBytes));
     finish(now_ms, error);
-    if (waking_ || surveying_) return;
+    if (waking_ || surveying_ || clearing_) return;
     if (metric_ < dpf::metric_other) {
         if (++errors_ >= kMaxErrors) fail(kExchange, error);
     } else if (metric_ == dpf::cabin_light) {
@@ -56,7 +56,7 @@ inline void Session::receive(const uint8_t* p, size_t size, long long now_ms) {
         skip(now_ms, result == kRefused ? "hu-nrc" : "bad-reply", p, size);
         return;
     }
-    const bool own = !waking_ && !surveying_ && !listing_;
+    const bool own = !waking_ && !surveying_ && !clearing_ && !listing_;
     // the log keeps these replies whole, so that the table or the layout of a block can be corrected
     if (result == kShape || (own && metric_ >= dpf::metric_other)) {
         event_.size = unsigned(size);
@@ -104,11 +104,19 @@ inline void Session::store(Samples& out) {
 
 inline bool Session::take(Samples& out, long long now_ms) {
     if (!check(now_ms) || phase_ != kReading || sending_ || !received_) return false;
-    const bool step = waking_, extra = surveying_;
-    waking_ = surveying_ = false;
+    const bool step = waking_, extra = surveying_, cleared = clearing_;
+    waking_ = surveying_ = clearing_ = false;
     turn_ = !step && !extra;
     phase_ = kReady;
     due_ms_ = now_ms + (errors_ ? int(kBackoffMs) : int(kGapMs)) + 1;
+    if (cleared) {  // the codes are read again at once, whatever the unit said
+        refused_ &= ~dpf::bit(dpf::fault_count);
+        out.at[dpf::fault_count] = dpf::Sample();
+        out.faults = dpf::Faults();
+        metric_ = dpf::fault_count;
+        slow_ms_ = 0;
+        return true;
+    }
     if (listing_) {
         listed(out, now_ms);
         return !drop_;

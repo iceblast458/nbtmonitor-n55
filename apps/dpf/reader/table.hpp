@@ -42,7 +42,6 @@ struct Table {
             {"regen_count", 0, 0, false, 1, 0, 0, 0, {0, 0}},
             {"interrupted", 0, 0, false, 1, 0, 0, 0, {0, 0}},
             {"since_hours", 0, 0, false, 1, 0, 0, 0, {0, 0}},
-            {"since_fuel", 0, 0, false, 1, 0, 0, 0, {0, 0}},
             {"soot_measured", 0, 0, false, 1, 0, 0, 0, {0, 0}},
             {"soot_model", 0, 0, false, 1, 0, 0, 0, {0, 0}},
             {"regen_wanted", 0, 0, false, 1, 0, 0, 0, {0, 0}},
@@ -102,6 +101,8 @@ struct Table {
             {"rapid_c", 0, 0, false, 1, 0, 0, 0, {0, 0}},
             {"rapid_d", 0, 0, false, 1, 0, 0, 0, {0, 0}},
             {"rapid_e", 0, 0, false, 1, 0, 0, 0, {0, 0}},
+            // gearbox oil temperature from the EGS, degrees Celsius: raw - 48
+            {"gearbox_oil", gears(0xDA12), 2, false, 1, -48, -40, 150, {0, 0}},
             // the light and footwell unit: whether the front interior light is on
             {"cabin_light", body(0xD57C), kLampBytes, false, 1, 0, 0, 1, {0, 0}},
             // service 19: the value is the number of codes

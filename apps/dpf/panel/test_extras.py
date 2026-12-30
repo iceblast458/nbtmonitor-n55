@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# checks of the welcome page, the fault codes and the text components
+# checks of the welcome page, the fault codes, the notices and the text components
 import split_screen
 
 PRESSURES = 52  # the pictures of each wheel's pressure
-EXTRAS = [*range(55004, 55009), *range(55305, 55308), *range(55800, 55811),
+EXTRAS = [*range(55004, 55009), *range(55305, 55309), *range(55800, 55811), *range(55830, 55832),
           *(56000 + 100*wheel + i for wheel in range(4) for i in range(PRESSURES)),
           *range(56400, 56427)]
 FULL, HALF, PICTURE, MOVING, REAR = (1024, 374), (690, 374), (480, 298), (420, 356), (730, 290)
@@ -14,8 +14,9 @@ BUTTONS = ((95, 55305), (97, 55301), (98, 55302), (99, 55303), (93, 55304), (94,
 def check_extras(images):
     assert [images[i].size for i in range(55004, 55009)] == [FULL, FULL, HALF, FULL, HALF]
     assert images[55004].tobytes() != images[55005].tobytes()
-    assert all(images[i].size == (52, 40) and images[i].getbbox() for i in range(55305, 55308))
+    assert all(images[i].size == (52, 40) and images[i].getbbox() for i in range(55305, 55309))
     check_car(images)
+    assert all(images[i].size == PICTURE and images[i].getbbox() for i in range(55830, 55832))
 
 
 # what opens on the car and the pressures have the size of the slot of their wheel's model
@@ -49,7 +50,7 @@ def check_buttons(tree, models):
     assert buttons == [(21 + i, model) for i, (model, _) in enumerate(BUTTONS)]
     labels = state.findall("components/label")
     assert [int(label.get("model")) for label in labels] == sorted(int(label.get("model")) for label in labels)
-    assert {int(label.get("model")) for label in labels} == set(range(200, 221))
+    assert {int(label.get("model")) for label in labels} == set(range(200, 222))
     for label in labels:
         assert tree.find(f".//raDataModel[@id='{label.get('model')}']") is not None
         size = {p.get("id"): p.get("value") for p in label.iter("property")}

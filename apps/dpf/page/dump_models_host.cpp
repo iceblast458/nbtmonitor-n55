@@ -37,9 +37,10 @@ static void record(Values& values, const char* scene) {
 }
 
 static unsigned page_of(const char* scene) {
-    static const char* const names[] = {"engine", "turbo", "injection", "battery", "faults", "gearbox"};
+    static const char* const names[] = {"engine", "turbo", "injection", "battery", "faults", "clear",
+                                        "clearing", "gearbox"};
     static const unsigned pages[] = {engine_page, turbo_page, injection_page, battery_page, faults_page,
-                                     gearbox_page};
+                                     faults_page, faults_page, gearbox_page};
     for (unsigned i = 0; i < sizeof pages / sizeof *pages; ++i)
         if (!strcmp(scene, names[i])) return pages[i];
     return welcome_page;
@@ -68,11 +69,13 @@ int main(int argc, char** argv) {
     shown.lights = !strcmp(scene, "lights") || !strcmp(scene, "open");
     shown.turns = !strcmp(scene, "hazard") ? 3 : 0;
     shown.cabin = !strcmp(scene, "dome");
+    shown.dialog = !strcmp(scene, "clear") ? confirm_clear : !strcmp(scene, "clearing") ? clearing_codes :
+                   no_dialog;
     const unsigned page = page_of(scene), beat = argc > 2 ? atoi(argv[2]) : 0;
     const Models models(values, page, beat, shown);
     for (unsigned model = backdrop; model <= last_slot; ++model) printf("%u %u\n", model, models.ids[model - backdrop]);
     Texts texts;
-    if (strcmp(scene, "blank")) texts.compose(page, example(), 0, values);
+    if (strcmp(scene, "blank")) texts.compose(page, shown, example(), 0, values);
     for (unsigned i = 0; i < Texts::count; ++i) printf("text %u %s\n", Texts::model(i), texts.at(i));
     return 0;
 }

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// which request goes out next: a wake step, a value of the survey or the page's next value
+// which request goes out next: a clearing, a wake step, a value of the survey or the page's next value
 #ifndef APPS_DPF_READER_SESSION_QUEUE_HPP
 #define APPS_DPF_READER_SESSION_QUEUE_HPP
 #include "apps/dpf/reader/session.hpp"
@@ -17,10 +17,17 @@ inline dpf::mask_t Session::narrow(dpf::mask_t wanted) {
 
 inline bool Session::queue(dpf::mask_t mask, long long now_ms) {
     mask = tyres_.rested(mask, dpf::tyre_metrics, now_ms);
-    mask = lamp_.rested(gears_.rested(mask, dpf::clutch_metrics, now_ms), now_ms);
-    if (now_ms < slow_ms_) mask &= ~(dpf::bit(dpf::fault_count) | dpf::clutch_metrics);
+    mask = lamp_.rested(gears_.rested(mask, dpf::gearbox_metrics, now_ms), now_ms);
+    if (now_ms < slow_ms_) mask &= ~(dpf::bit(dpf::fault_count) | dpf::gearbox_metrics);
     const dpf::mask_t wanted = mask & table_->readable();
-    if (!check(now_ms) || phase_ != kReady || (!wanted || now_ms < due_ms_)) return false;
+    if (!check(now_ms) || phase_ != kReady || (!clear_ && (!wanted || now_ms < due_ms_))) return false;
+    if (clear_) {
+        clear_ = waking_ = surveying_ = unlocking_ = false;
+        clearing_ = true;
+        listing_ = false;
+        start(now_ms);
+        return true;
+    }
     const dpf::mask_t asked = narrow(wanted);
     // a unit that was not ready may answer now. while unlocking, a slow round is not cut short
     if (again_ms_ && now_ms >= again_ms_ && !unlocking_) again();
@@ -67,6 +74,7 @@ inline void Session::start(long long now_ms) {
     event_ = Event();
     event_.wake = waking_;
     event_.survey = surveying_;
+    event_.clear = clearing_;
     event_.list = listing_;
     event_.last = surveying_ && survey_ + 1 == kSurveys;
     event_.metric = metric_;

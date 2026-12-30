@@ -54,6 +54,7 @@ struct Models : sport_page::ImageSet<backdrop, last_slot> {
         at(moving) = motion(v, page, beat);
         hideCards();
         otherPage(v, page, scene);
+        if (scene.dialog != no_dialog) at(picture) = dialogs + scene.dialog - 1;  // over the fault table
     }
 };
 }

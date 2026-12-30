@@ -45,7 +45,6 @@ inline Table diesel(bool list = false) {
     diesel_spec(t, dpf::regen_count, 0x44B8, 2, 1, 0, 0, 65535, 0x0407);
     diesel_spec(t, dpf::interrupted, 0x44C0, 2, 1, 0, 0, 65535, 0x03EC);
     diesel_spec(t, dpf::since_hours, 0x44B7, 4, 0.0027778, 0, 0, 99999, 0x0408);
-    diesel_spec(t, dpf::since_fuel, 0x44BC, 2, 0.1, 0, 0, 9999, 0x03E8);
     diesel_spec(t, dpf::soot_measured, 0x44B9, 2, 0.1, 0, 0, 2000, 0x0405);
     diesel_spec(t, dpf::soot_model, 0x44C1, 2, 0.1, 0, 0, 2000, 0x03ED);
     diesel_spec(t, dpf::regen_wanted, 0x44BB, 1, 1, 0, 0, 255, 0x0404);

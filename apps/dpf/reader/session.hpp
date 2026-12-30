@@ -17,10 +17,13 @@ public:
           status_(kOk), received_(false), sending_(false), drop_(false), skip_(false), retry_(false),
           waking_(false), answered_(false), sample_(), reply_ms_(0), due_ms_(0), deadline_ms_(0), started_ms_(0),
           pause_ms_(0), again_ms_(0), slow_ms_(0), survey_(kSurveys), surveying_(false), turn_(false), open_(false),
-          unlocking_(false), spent_(false), listing_(false), tyres_(), gears_(), lamp_(), list_() {}
+          clear_(false), clearing_(false), unlocking_(false), spent_(false), listing_(false), tyres_(), gears_(),
+          lamp_(), list_() {}
 
     // ask the values of survey.hpp too, between those of the page
     void survey(bool wanted) { survey_ = wanted ? 0 : unsigned(kSurveys); }
+    // the driver confirmed it on the page: clear the fault codes, once, as the next request
+    void askClear() { clear_ = true; }
     Status status() const { return status_; }
     unsigned metric() const { return metric_; }
     bool queued() const { return phase_ == kQueued; }
@@ -29,8 +32,8 @@ public:
     Spec spec() const {
         Spec now = table_->at[metric_];
         if (listing_) return list_.spec(*table_);
-        if (waking_ || surveying_) {
-            now.did = waking_ ? kWake[step_] : kSurvey[survey_];
+        if (waking_ || surveying_ || clearing_) {
+            now.did = clearing_ ? unsigned(kClearFaults) : waking_ ? kWake[step_] : kSurvey[survey_];
             now.width = now.spare[0] = now.spare[1] = 0;
         } else {
             now.did = now.choice(choice_.index(now, metric_));
@@ -55,10 +58,11 @@ public:
         return status_ == kOk;
     }
 
+    // a clearing goes on when the page is left
     void restrictTo(dpf::mask_t mask) {
         const dpf::mask_t own = (unlocking_ ? dpf::value_metrics : 0) |
                                 (listing_ ? dpf::value_metrics : dpf::bit(metric_));
-        if (waking_ || surveying_ ? mask != 0 : (mask & own) != 0) return;
+        if (clearing_ || (waking_ || surveying_ ? mask != 0 : (mask & own) != 0)) return;
         if (queued()) phase_ = kReady;
         if (phase_ == kReading) drop_ = true;
     }
@@ -98,7 +102,7 @@ private:
     // the unit of a metric that may rest, none for the engine's and the light's
     Rest* resting(unsigned metric) {
         if (dpf::tyre_metrics & dpf::bit(metric)) return &tyres_;
-        return (dpf::clutch_metrics & dpf::bit(metric)) ? &gears_ : NULL;
+        return (dpf::gearbox_metrics & dpf::bit(metric)) ? &gears_ : NULL;
     }
     // every other read, once the locked values answer or are given up; a page without them needs any answer.
     // a page read through the list is not slowed by it
@@ -125,6 +129,7 @@ private:
     long long slow_ms_;  // until then the fault codes and the gearbox are not asked
     unsigned survey_;  // the next value of the survey, kSurveys when there is none
     bool surveying_, turn_, open_;  // turn_: the last read was a value; open_: a locked value has answered
+    bool clear_, clearing_;         // a clearing is asked for, or is the request that is out
     bool unlocking_, spent_;        // only the monitor's six are asked; three wake rounds brought nothing
     bool listing_;                  // the request that is out belongs to the unit's list
     Rest tyres_, gears_;            // the tyre pressure unit and the gearbox's

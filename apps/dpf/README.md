@@ -20,8 +20,8 @@ selects. They are not readings or photos from a car. See the [main README](../..
 | Turbo | boost and target, air mass, intake and charge air temperatures, ambient pressure; turbo speed is not available on this DME and shows `--` |
 | Injection | injected quantity, fuel flow, rail pressure and target, fuel temperature, lambda, and six per-cylinder roughness values |
 | Battery | voltage and engine voltage, current, temperatures, alternator current, state of charge |
-| Gearbox | clutch A–E fill pressures in mbar and rapid fill times in ms |
-| Fault codes | five stored DME codes per screen with code, French short text and status; read-only |
+| Gearbox | clutch A–E fill pressures in mbar, rapid fill times in ms and gearbox oil temperature in °C |
+| Fault codes | five stored DME codes per screen with code, French short text and status; optional confirmed clearing |
 
 A value shown as `--` is missing or was refused. The last reading normally stays up to a minute while the page is open;
 Welcome and Gearbox keep their readings as described by upstream. Correction values use green up to ±2.50 1/s² and
@@ -29,7 +29,8 @@ amber beyond. These colours are a reading aid, not a BMW limit.
 
 The **Welcome** and **Gearbox** pages are inherited from upstream NBTmonitor. Welcome uses CDS for lights, indicators,
 doors, bonnet and trunk, the tyre-pressure unit (address 0x20, blocks `DCD5`–`DCD8`) for tyres, and the FRM (0x72,
-`D57C`) for the interior light. Gearbox reads `413A` and `4140` from the EGS (0x18). The upstream notes and cautions
+`D57C`) for the interior light. Gearbox reads `413A` and `4140` from the EGS (0x18) and asks the same EGS for oil
+temperature `DA12` (16-bit unsigned, minus 48 °C), displayed as **Huile BVA**. The upstream notes and cautions
 about these pages still apply; they were not re-verified on the N55 car for this fork.
 
 ### Fault codes
@@ -46,8 +47,10 @@ labels and the complete reviewed wording are both in the
 [CSV export](../../docs/review/revue-libelles-defauts-n55.csv). A code outside the table shows
 `Pas de libellé court pour ce code`.
 
-The page is strictly **read-only**. The bin icon, confirmation notice, `14 FF FF FF` request, `dpf-clear` file and all
-clearing state were removed from both the page and the reader. No request from this app erases a fault memory.
+Reading is passive. Clearing is an explicit, guarded write: after the last code page the button becomes a bin; one
+press arms it, another shows the confirmation, and a further deliberate press after a two-second guard writes one
+`C1` request to `/fs/ram3/dpf-clear`. The reader consumes it once and sends UDS `14 FF FF FF` to the DME only, then
+reads the codes again. A fault still present returns. Nothing is cleared automatically and live data is never written.
 
 ## Values and their sources
 
@@ -101,7 +104,7 @@ asking anything. It uses the engine unit's temporary value lists (`2C 03 F302` e
 and the F303 second list); a list holds five values, so a page with more uses several list fills. Values the unit does
 not accept through a list are requested one by one with `22`. An unusable reply is logged and the next request is
 slowed. If the engine refuses values, the reader can ask for extended diagnostic session `10 03` and returns to `10 01`;
-no setting is written and no regeneration is started. No clear-fault service request exists in the code.
+no setting is written and no regeneration is started. The only write service is the separately requested `14` clear.
 
 Fault codes use `19 02 0C` at the DME, every three seconds while that page is open. Tyres, interior light and gearbox
 requests go to their own units as listed under Pages. The reader log is `/fs/ram3/dpf-reader.log`; it records each
@@ -124,10 +127,12 @@ identifiers exists in source but is switched off.
   remain this fork's French wording and are not BMW's official ISTA text. Use the review report for the complete wording;
   the short texts embedded in the page are concise forms for the screen. Check ISTA when a code appears.
 - **Fault-code reading** uses the same UDS request that the MEVD172Y SGBD lists for `FS_LESEN`. On the first car test
-  the DME returned six stored entries; they have not been interpreted against ISTA. Fault clearing is deliberately
-  unavailable.
+  the DME returned six stored entries; they have not been interpreted against ISTA. The restored clearing option
+  sends `14 FF FF FF` to the DME only and is covered by host tests, but has not yet been tried on the car.
 - **Welcome, Gearbox and the car drawing** are unchanged upstream features. Their requests answered on the car in
-  the stationary test, including the five fill and five rapid-fill gearbox values. The CDS feeds for `sensors.doors`
+  the stationary test, including the five fill and five rapid-fill gearbox values. The EGS `DA12` oil temperature was
+  separately verified at 53–58 °C on this car with another reader; its display on the Gearbox page is new and tested
+  on the host only. The CDS feeds for `sensors.doors`
   and `sensors.trunk` often timed out and came back intermittently, which may leave part of the drawing incomplete.
   The gearbox and tyre values have not been compared with another tool.
 - **Moving pictures** (engine and turbo spin) and transition quality have not been validated on the road; the first

@@ -34,6 +34,10 @@ public:
             fprintf(stream, "nbt_dpf status=%d did=%04X error=%s nrc=%02X", int(status), event.id,
                     event.error ? event.error : "unknown", event.nrc);
             tail(stream, event);
+        } else if (event.clear) {
+            fprintf(stream, "nbt_dpf clear faults %s nrc=%02X", event.error ? event.error : "answered", event.nrc);
+            tail(stream, event);
+            first_ &= ~dpf::bit(dpf::fault_count);  // the list that follows is logged again
         } else if (event.list) {
             listed(stream, event);
         } else if (event.wake) {
