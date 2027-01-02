@@ -38,9 +38,9 @@ static void record(Values& values, const char* scene) {
 
 static unsigned page_of(const char* scene) {
     static const char* const names[] = {"engine", "turbo", "injection", "battery", "faults", "clear",
-                                        "clearing", "gearbox"};
+                                        "clearing", "gearbox", "stage2"};
     static const unsigned pages[] = {engine_page, turbo_page, injection_page, battery_page, faults_page,
-                                     faults_page, faults_page, gearbox_page};
+                                     faults_page, faults_page, gearbox_page, stage2_page};
     for (unsigned i = 0; i < sizeof pages / sizeof *pages; ++i)
         if (!strcmp(scene, names[i])) return pages[i];
     return welcome_page;

@@ -36,12 +36,12 @@ def digits(width, size, color=WHITE, stroke=0):
 
 
 # "0." to "9.": a digit with its point in one cell, squeezed where the two are wider than it
-def points(width, size, stroke=0):
+def points(width, size, stroke=0, color=WHITE):
     face = font(size, "Bold")
     for char in "0123456789":
         needed = max(width, round(face.getlength(char + ".")) + 2*stroke)
         image = Image.new("RGBA", (needed, size))
-        ImageDraw.Draw(image).text((needed//2, size-4), char + ".", WHITE, font=face, anchor="ms",
+        ImageDraw.Draw(image).text((needed//2, size-4), char + ".", color, font=face, anchor="ms",
                                    stroke_width=stroke, stroke_fill=OUTLINE)
         yield image.resize((width, size), Image.Resampling.LANCZOS)
 

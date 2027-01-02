@@ -12,6 +12,7 @@
       <raAction id="25"/>
       <raAction id="26"/>
       <raAction id="27"/>
+      <raAction id="28"/>
     </actions>
     <models>
       <textIdModel id="3" textId="1" preinst="false"/>
@@ -24,6 +25,7 @@
       <imageIdModel id="93" imageId="55304" preinst="false"/>
       <imageIdModel id="94" imageId="55307" preinst="false"/>
       <imageIdModel id="92" imageId="55306" preinst="false"/>
+      <imageIdModel id="96" imageId="55309" preinst="false"/>
     </models>
     <events>
       <focusEvent id="20" target="10"/>
@@ -43,6 +45,7 @@
           <button action="25" id="105" imageModel="93"/>
           <button action="26" id="106" imageModel="94"/>
           <button action="27" id="107" imageModel="92"/>
+          <button action="28" id="108" imageModel="96"/>
         </toolbarComponents>
       </toolbarHmiState>
     </hmiStates>

@@ -9,13 +9,13 @@
 
 namespace dpf_page {
 enum Page { welcome_page, engine_page, turbo_page, injection_page, battery_page, gearbox_page, faults_page,
-            page_count };
+            stage2_page, page_count };
 // hold_ms: how long a page goes on showing an earlier reading while no newer one comes
 enum { max_age_ms = 8000, hold_ms = 60000 };
 
 inline const char* title(unsigned page) {
     static const char* const names[page_count] = {"Bienvenue", "Moteur", "Turbo", "Injection", "Batterie",
-                                                  "Boîte de vitesses", "Codes défaut"};
+                                                  "Boîte de vitesses", "Codes défaut", "Stage 2"};
     return names[page];
 }
 
@@ -24,6 +24,10 @@ inline dpf::mask_t wanted_metrics(unsigned page) {
     using namespace dpf;
     if (page == welcome_page) return tyre_metrics | bit(cabin_light);
     if (page == faults_page) return bit(fault_count);
+    if (page == stage2_page)
+        return bit(boost) | bit(boost_target) | bit(ambient) | bit(rail) | bit(rail_target) | bit(lambda) |
+               bit(intake_temp) | bit(oil_temp) | bit(corr_1) | bit(corr_2) | bit(corr_3) | bit(corr_4) |
+               bit(corr_5) | bit(corr_6);
     if (page == gearbox_page) return gearbox_metrics;
     if (page == engine_page)
         return bit(rpm) | bit(coolant) | bit(fuel_temp) | bit(oil_pressure) | bit(oil_target) | bit(oil_level) |

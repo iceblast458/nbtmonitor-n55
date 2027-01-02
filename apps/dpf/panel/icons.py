@@ -116,3 +116,12 @@ def toolbar_clear():
     for x in (23, 29):
         pen.line((x, 17), (x, 29))
     return pen.result()
+
+
+# the Stage 2 checks: a performance trace with a few coloured results
+def toolbar_stage2():
+    pen = button()
+    pen.line((8, 29), (19, 22), (29, 16), (43, 8))
+    for x, y in ((19, 22), (29, 16), (43, 8)):
+        pen.dot(x, y, 2.4)
+    return pen.result()

@@ -34,6 +34,28 @@ available temperatures reach their targets. These are indicative thresholds insp
 estimated and no extra value is requested. When one temperature is missing, the other alone decides and the missing
 figure is shown as `--`.
 
+### Stage 2 checks
+
+The eighth toolbar button opens a Stage 2 summary built only from values the reader already asks for; it adds no DID.
+Each value is green when in range, amber near the limit, red outside, and white (`--`) while missing or not applicable.
+These thresholds are indicative starting points, not a tuner's specification or BMW limits; a Stage 2 map and its
+acceptable ranges vary with fuel, hardware and tuning.
+
+| Check | Green | Amber | Red |
+|---|---|---|---|
+| Intake air temperature | ≤ 50 °C | 51–65 °C | > 65 °C |
+| Engine oil temperature | 80–125 °C | 60–79 or 126–140 °C | < 60 or > 140 °C |
+| Worst cylinder roughness, absolute | ≤ 2.50 1/s² | 2.51–4.00 1/s² | > 4.00 1/s² |
+| Gauge boost vs target (relative to ambient) | within ±0.10 bar | within ±0.25 bar | beyond ±0.25 bar |
+| Lambda, only while gauge boost ≥ 0.50 bar | 0.78–0.88 | 0.72–0.77 or 0.89–0.95 | outside 0.72–0.95 |
+| Rail pressure vs target, when target > 0 | within ±15 bar | within ±30 bar | beyond ±30 bar |
+
+The boost value and its target are shown relative to ambient pressure, in bar. If the rail target is absent or zero the
+rail value is white rather than judged. Lambda is white at idle and cruise because a stoichiometric reading is normal
+off load. The six slots show intake air, engine oil and maximum cylinder roughness on the left, boost, lambda and rail
+pressure on the right. Colours are a reading aid only; check the live values and your tuner's targets before driving
+hard.
+
 The **Welcome** and **Gearbox** pages are inherited from upstream NBTmonitor. Welcome uses CDS for lights, indicators,
 doors, bonnet and trunk, the tyre-pressure unit (address 0x20, blocks `DCD5`–`DCD8`) for tyres, and the FRM (0x72,
 `D57C`) for the interior light. Gearbox reads `413A` and `4140` from the EGS (0x18) and asks the same EGS for oil

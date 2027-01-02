@@ -23,7 +23,7 @@ enum Image {
     blank_slot = 55011,        // an empty picture, where a page has no picture of its own
     big_digits = 55100, monitor_digits = 55130,
     page_icons = 55301,        // one for each page from the engine to the battery
-    welcome_icon = 55305, faults_icon = 55306, gearbox_icon = 55307, clear_icon = 55308,
+    welcome_icon = 55305, faults_icon = 55306, gearbox_icon = 55307, clear_icon = 55308, stage2_icon = 55309,
     page_backdrops = 55400,    // full and split screen of each page from the engine to the gearbox
     pictures = 55410,          // nothing, then the picture of each page from the engine to the gearbox
     charges = 55420,           // on the moving layer: nothing, then the battery's window filled in ten levels
@@ -33,6 +33,10 @@ enum Image {
     corr_values = 55610,     // -4.00 to 4.00 hundredths of 1/s² in steps of 0.05
     car_parts = 55800,       // the badge and what opens on the car, each on the model of the wheel next to it
     dialogs = 55830,         // ask to clear, clearing
+    stage2_backdrop = 55840, stage2_split = 55841,
+    stage2_good_digits = 55860, stage2_good_points = 55883,   // green, orange and red digits and points
+    stage2_warn_digits = 55900, stage2_warn_points = 55923,
+    stage2_bad_digits = 55940, stage2_bad_points = 55963,
     tyre_pictures = 56000,   // a block of tyre_block pictures for each wheel
     tyre_colours = 56400,    // six of the rear left tyre with the left indicators, six of the right, nine front
     cabin_colours = 56421    // the six of the rear left tyre again, over the light of the cabin

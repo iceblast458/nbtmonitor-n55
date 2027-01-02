@@ -50,6 +50,11 @@ def check_images(images):
     for base in (55100, 55130):
         assert all(images[base+i].getbbox() for i in range(11)) and not images[base+11].getbbox()
         assert all(images[base+i].getbbox() for i in range(12, 22)) and not images[base+22].getbbox()
+    for base in (55860, 55900, 55940):
+        assert all(images[base+i].getbbox() for i in range(11)) and not images[base+11].getbbox()
+        assert all(images[base+i].getbbox() for i in range(12, 22)) and not images[base+22].getbbox()
+        assert all(images[base+i].size == images[55130 + i].size for i in range(22))
+        assert all(images[base+23+i].getbbox() for i in range(10))
     assert images[55011].size == (730, 290) and not images[55011].getbbox()
     assert all(images[i].size == (52, 40) and images[i].getbbox() for i in range(55301, 55305))
     check_pages(images)

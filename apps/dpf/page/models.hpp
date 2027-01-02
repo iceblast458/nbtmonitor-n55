@@ -4,6 +4,7 @@
 #define APPS_DPF_PAGE_MODELS_HPP
 #include "apps/dpf/page/pages.hpp"
 #include "apps/dpf/page/scene.hpp"
+#include "apps/dpf/page/stage2.hpp"
 #include "platform/sport-page/images.hpp"
 
 namespace dpf_page {
@@ -41,6 +42,10 @@ struct Models : sport_page::ImageSet<backdrop, last_slot> {
         } else if (page == faults_page) {
             at(backdrop) = faults_backdrop;
             at(split_backdrop) = faults_split;
+        } else if (page == stage2_page) {
+            at(backdrop) = stage2_backdrop;
+            at(split_backdrop) = stage2_split;
+            stage2_values(ids, v);
         } else {
             at(backdrop) = page_backdrops + 2 * (page - engine_page);
             at(split_backdrop) = page_backdrops + 2 * (page - engine_page) + 1;

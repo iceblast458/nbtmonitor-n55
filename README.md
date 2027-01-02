@@ -33,6 +33,7 @@ fault-code page can clear all stored codes in the DME only after an explicit mul
 | **Battery** | state of charge, voltage, current, battery and outside temperature, alternator current |
 | **Gearbox** | clutch A to E fill pressures and rapid fill times, plus gearbox oil temperature from the EGS |
 | **Fault codes** | the engine control unit's stored codes, five at a time, with a concise French short text and status; optional confirmed clearing |
+| **Stage 2** | six colour-coded checks from existing values: boost vs target, rail vs target, lambda under load, intake air, oil temperature and worst cylinder correction |
 
 The **DPF** and **Statistics** pages of the diesel app are gone, because an N55 has no particulate filter. The toolbar
 therefore has seven buttons. Pressing **Fault codes** again shows the next five codes and wraps around.

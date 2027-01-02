@@ -21,6 +21,8 @@ static void others() {
     open(dpf_page::gearbox_page);
     assert(shows(dpf_page::page_backdrops + 8, "Boîte de vitesses"));
     assert(!strcmp(bmw::labels[dpf_page::clutch_texts], "    --"));
+    open(dpf_page::stage2_page);
+    assert(shows(dpf_page::stage2_backdrop, "Stage 2"));
 }
 
 // the button of the fault codes turns into the bin; without a list the bin asks nothing and turns back

@@ -16,6 +16,7 @@ import notice_art as notices
 import pages_art as art
 import parts
 import spin_art
+import stage2_art
 import tyre_art
 import welcome_art
 
@@ -103,6 +104,10 @@ class Panel(SportPanel):
         self.pad(55530, parts.points(*GLYPHS["big"], stroke=2), (0, 0, *BIG_SIZE), FIGURE_AT)
         self.add(55600, parts.correction_marks())
         self.add(55610, parts.corrections())
+        self.add(55840, [stage2_art.backdrop(False), stage2_art.backdrop(True)])
+        for base, color in ((55860, stage2_art.GREEN), (55900, stage2_art.AMBER), (55940, stage2_art.RED)):
+            self.add(base, parts.digits(*GLYPHS["monitor"], color=color))
+            self.add(base + 23, parts.points(*GLYPHS["monitor"], color=color))
 
     # the welcome page, the fault codes, the last buttons and the notices
     def install_extras(self):
@@ -110,6 +115,7 @@ class Panel(SportPanel):
                          notices.faults_backdrop(False), notices.faults_backdrop(True)])
         self.add(55305, [icons.toolbar_welcome(), icons.toolbar_faults(), icons.toolbar_gearbox(),
                          icons.toolbar_clear()])
+        self.add(55309, [icons.toolbar_stage2()])
         self.install_car()
         self.add(55830, notices.notices())
 
