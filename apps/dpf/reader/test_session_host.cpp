@@ -15,16 +15,18 @@ void testRound() {
     for (unsigned i = 0; i < dpf::metric_count; ++i) {
         if (!asked(i) || !table.at[i].did) continue;
         const long long time = turn(i);
-        assert(s.queue(all, time) && s.metric() == i && s.begin(all, time));
-        assert(!s.queue(all, time) && !s.begin(all, time));
+        const dpf::mask_t mask = i > dpf::cabin_light ? all & ~dpf::bit(dpf::cabin_light) : all;
+        assert(s.queue(mask, time) && s.metric() == i && s.begin(mask, time));
+        assert(!s.queue(mask, time) && !s.begin(mask, time));
         const std::vector<uint8_t> frame = reply(table.at[i], plausible(i));
         s.receive(&frame[0], frame.size(), time + 30);
         assert(!s.take(out, time + 40));
         s.sent(true, time + 45);
         assert(s.take(out, time + 50) && out.at[i].stamp_ms == uint64_t(time + 30));
-        assert(!s.queue(all, time + 150) && s.status() == kOk);
+        assert(!s.queue(mask, time + 150) && s.status() == kOk);
     }
-    assert(s.metric() == 0 && s.queue(all, 1000 * (dpf::metric_count + 4)));
+    const dpf::mask_t after = all & ~dpf::bit(dpf::cabin_light);
+    assert(s.metric() == 0 && s.queue(after, 1000 * (dpf::metric_count + 4)));
     assert(out.format(line, sizeof line) > 0 && !strncmp(line, "D1 0 0 0 0 0 ", 13));
     dpf::Sample back[dpf::metric_count];
     assert(dpf::parse_record(line, back) && back[dpf::rpm].value == 4000);
@@ -46,16 +48,20 @@ void testSkips() {
     std::vector<uint8_t> bad(denied, denied + sizeof denied);
     assert(read(s, out, bad, 2000) && !out.at[dpf::coolant].stamp_ms && s.event().error);
     assert(s.status() == kOk && s.event().nrc == 0x31);
-    for (unsigned i = dpf::fuel_temp; i < dpf::metric_count; ++i)
-        if (asked(i) && table.at[i].did) assert(read(s, out, reply(table.at[i], plausible(i)), turn(i)));
+    for (unsigned i = dpf::fuel_temp; i < dpf::metric_count; ++i) {
+        if (!asked(i) || !table.at[i].did) continue;
+        const dpf::mask_t mask = i > dpf::cabin_light ? all & ~dpf::bit(dpf::cabin_light) : all;
+        assert(read(s, out, reply(table.at[i], plausible(i)), turn(i), mask));
+    }
     assert(s.queue(all, 99000) && s.metric() == dpf::cabin_light);  // old by now, it goes ahead of its turn
-    s.restrictTo(0);
+    s.restrictTo(dpf::mask_t());
     assert(!s.begin(all, 99000));
     Session ranged(table);
     assert(read(ranged, out, reply(table.at[dpf::rpm], 0xFFFF), 5000) && !out.at[dpf::rpm].stamp_ms);
     assert(ranged.event().error && ranged.status() == kOk);
     Session only(table);
-    assert(read(only, out, reply(table.at[dpf::rpm], plausible(dpf::rpm)), 500) && !only.queue(0, 1000));
+    assert(read(only, out, reply(table.at[dpf::rpm], plausible(dpf::rpm)), 500) &&
+           !only.queue(dpf::mask_t(), 1000));
     assert(only.queue(dpf::bit(dpf::coolant), 1000) && only.metric() == dpf::coolant);
     Table partial = direct();
     partial.at[dpf::rpm].did = 0;
@@ -93,7 +99,7 @@ void testStops() {
     assert(wait.check(5999) && !wait.event().error && wait.check(6000) && wait.event().error);
     failed.sent(false, 1050);
     assert(failed.status() == kLink && !failed.queue(all, 5000));
-    base.restrictTo(0);
+    base.restrictTo(dpf::mask_t());
     base.sent(true, 1020);
     base.receive(&speed[0], speed.size(), 1111);
     Samples none;
@@ -106,7 +112,7 @@ void testErrors() {
     const std::vector<uint8_t> hu(refused, refused + sizeof refused);
     Session s(table);
     Samples out;
-    const unsigned speed = dpf::bit(dpf::rpm);
+    const dpf::mask_t speed = dpf::bit(dpf::rpm);
     assert(read(s, out, reply(table.at[dpf::rpm], plausible(dpf::rpm)), 1000, speed));
     assert(read(s, out, hu, 2000, speed) && out.at[dpf::rpm].value == 4000);
     Session soon(s);

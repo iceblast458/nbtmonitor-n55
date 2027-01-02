@@ -70,7 +70,7 @@ def compose(panel, chosen, split=False, words=None):
 
 # the toolbar buttons under one another, the Engine page's one highlighted
 def buttons(panel):
-    drawn = (55305, 55301, 55302, 55303, 55304, 55307, 55306)
+    drawn = (55305, 55301, 55302, 55303, 55304, 55307, 55306, 55309)
     strip = Image.new("RGBA", (90, 14 + 48*len(drawn)), BACKGROUND)
     strip.paste(Image.new("RGBA", (70, 46), (190, 24, 32, 255)), (10, 57))
     for index, image in enumerate(drawn):
@@ -93,8 +93,9 @@ def main(folder, images):
     for page in ("engine", "turbo", "injection", "battery"):
         compose(panel, models(binary, folder, page), words=texts(binary, folder, page)).save(images / f"{page}.png")
         compose(panel, models(binary, folder, page), True).save(images / f"{page}-split.png")
-    compose(panel, models(binary, folder, "stage2")).save(images / "stage2.png")
-    compose(panel, models(binary, folder, "stage2"), True).save(images / "stage2-split.png")
+    for scene in ("stage2", "stage2-fuel", "stage2-thermal", "stage2-context"):
+        compose(panel, models(binary, folder, scene)).save(images / f"{scene}.png")
+        compose(panel, models(binary, folder, scene), True).save(images / f"{scene}-split.png")
     for split in (False, True):
         name = "gearbox-split" if split else "gearbox"
         chosen, words = models(binary, folder, "gearbox"), texts(binary, folder, "gearbox")

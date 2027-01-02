@@ -7,7 +7,7 @@
 
 namespace session_test {
 using namespace dpf_reader;
-const dpf::mask_t all = dpf::all_metrics, unlit = all & ~(dpf::mask_t(1) << dpf::cabin_light);
+    const dpf::mask_t all = dpf::all_metrics, unlit = all & ~dpf::bit(dpf::cabin_light);
 
 // the time of a value's read in a whole round: a second apart, the fault codes' before the cabin light is old
 inline long long turn(unsigned i) { return 1000 * (i + 1) - (i == dpf::fault_count ? 600 : 0); }
@@ -62,6 +62,10 @@ const uint8_t refused[] = {0xF0, 0x63, 0x7F, 0x31, 0x22}, pending[] = {0xF0, 0x6
 inline unsigned long plausible(unsigned metric, const Table& table = Table()) {
     if (metric == dpf::cabin_light) return 1;
     if (metric == dpf::gearbox_oil) return 100;
+    if (metric >= dpf::lambda_target) {
+        const Spec& spec = table.at[metric];
+        return (unsigned long)(((spec.low + spec.high) / 2.0 - spec.add) / spec.mul);
+    }
     if (metric >= dpf::metric_other) return metric == dpf::fault_count ? 2 : 2300;
     if (metric >= dpf::metric_engine) {
         const Spec& spec = table.at[metric];

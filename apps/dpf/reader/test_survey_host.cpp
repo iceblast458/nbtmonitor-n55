@@ -6,7 +6,7 @@ namespace {
 using namespace session_test;
 
 const std::vector<uint8_t> bad(denied, denied + sizeof denied), hu(refused, refused + sizeof refused);
-const unsigned soot = dpf::bit(dpf::soot);
+    const dpf::mask_t soot = dpf::bit(dpf::soot);
 
 // the positive reply to a survey read: two bytes of data, or a list without codes
 std::vector<uint8_t> answer(unsigned did) {
@@ -83,7 +83,7 @@ void testLeave() {
     Samples out;
     assert(read(s, out, reply(table.at[dpf::soot], 1861), 1000, soot));
     assert(s.queue(soot, 2000) && s.begin(soot, 2000) && s.spec().did == kSurvey[0]);
-    s.restrictTo(0);
+    s.restrictTo(dpf::mask_t());
     const std::vector<uint8_t> first = answer(kSurvey[0]);
     s.receive(&first[0], first.size(), 2030);
     s.sent(true, 2035);

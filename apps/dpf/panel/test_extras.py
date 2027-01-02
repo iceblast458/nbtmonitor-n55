@@ -4,7 +4,7 @@ import split_screen
 
 PRESSURES = 52  # the pictures of each wheel's pressure
 EXTRAS = [*range(55004, 55009), *range(55305, 55310), *range(55800, 55811), *range(55830, 55832),
-          *range(55840, 55842), *range(55860, 55893), *range(55900, 55933), *range(55940, 55973),
+          *range(55840, 55848), *range(55860, 55893), *range(55900, 55933), *range(55940, 55973),
           *(56000 + 100*wheel + i for wheel in range(4) for i in range(PRESSURES)),
           *range(56400, 56427)]
 FULL, HALF, PICTURE, MOVING, REAR = (1024, 374), (690, 374), (480, 298), (420, 356), (730, 290)
@@ -19,8 +19,8 @@ def check_extras(images):
     assert all(images[i].size == (52, 40) and images[i].getbbox() for i in range(55305, 55310))
     check_car(images)
     assert all(images[i].size == PICTURE and images[i].getbbox() for i in range(55830, 55832))
-    assert [images[i].size for i in range(55840, 55842)] == [FULL, HALF]
-    assert all(images[i].getbbox() for i in range(55840, 55842))
+    assert [images[i].size for i in range(55840, 55848)] == [FULL, HALF] * 4
+    assert all(images[i].getbbox() for i in range(55840, 55848))
 
 
 # what opens on the car and the pressures have the size of the slot of their wheel's model

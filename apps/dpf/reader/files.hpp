@@ -42,10 +42,10 @@ inline bool lockReader(long long wait_ms) {
 
 // the metrics the page asks for now, false when the line is not a demand; mask is zero when the line is old
 inline bool demand(long long now_ms, dpf::mask_t& mask) {
-    mask = 0;
+    mask = dpf::mask_t();
     const int fd = open(RAM3_DPF_DEMAND, O_RDONLY | O_NONBLOCK);
     if (fd < 0) return errno == ENOENT;
-    char data[48];
+    char data[96];
     struct stat s;
     const bool owned = fstat(fd, &s) == 0 && S_ISREG(s.st_mode) && s.st_uid == geteuid();
     const ssize_t size = owned ? read(fd, data, sizeof data - 1) : -1;

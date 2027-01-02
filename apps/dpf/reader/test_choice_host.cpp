@@ -22,7 +22,8 @@ void testFirstFamily() {
     Samples out;
     for (unsigned i = 0; i < dpf::metric_count; ++i) {
         if (!asked(i)) continue;
-        assert(read(s, out, reply(table.at[i], plausible(i, table)), turn(i)) && s.event().choice == 1);
+        const dpf::mask_t mask = i > dpf::cabin_light ? all & ~dpf::bit(dpf::cabin_light) : all;
+        assert(read(s, out, reply(table.at[i], plausible(i, table)), turn(i), mask) && s.event().choice == 1);
         assert(s.event().metric == i && s.event().id == table.at[i].did);
     }
 }
@@ -80,8 +81,11 @@ void testSettled() {
     Session s(table);
     Samples out;
     assert(read(s, out, reply(table.at[dpf::soot], 1861), 1000));
-    for (unsigned i = 1; i < dpf::metric_count; ++i)
-        if (asked(i)) assert(read(s, out, reply(table.at[i], plausible(i, table)), 1000 + turn(i)));
+    for (unsigned i = 1; i < dpf::metric_count; ++i) {
+        if (!asked(i)) continue;
+        const dpf::mask_t mask = i > dpf::cabin_light ? all & ~dpf::bit(dpf::cabin_light) : all;
+        assert(read(s, out, reply(table.at[i], plausible(i, table)), 1000 + turn(i), mask));
+    }
     assert(s.metric() == dpf::soot && read(s, out, bad, 90000, unlit) && !out.at[dpf::soot].stamp_ms);
     assert(s.queue(unlit, 91000) && s.metric() == dpf::ash && s.spec().did == 0x44BD);
 }

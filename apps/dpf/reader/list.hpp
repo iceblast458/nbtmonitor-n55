@@ -14,7 +14,7 @@ public:
 
     // the engine unit's values that are read through a list; one it refuses there is asked by itself again
     dpf::mask_t covers(const Table& table) const {
-        return off_ || !table.list ? 0 : dpf::value_metrics & ~rejected_;
+        return off_ || !table.list ? dpf::mask_t() : dpf::value_metrics & ~rejected_;
     }
     // those of them the page asks
     dpf::mask_t takes(const Table& table, dpf::mask_t mask) const { return mask & covers(table) & table.readable(); }
@@ -37,7 +37,8 @@ public:
         for (unsigned i = 0; i < dpf::metric_count; ++i) tried_[i] = 0;
         cap_ = kPerList;
         lists_ = kLists;
-        rejected_ = denied_ = full_ = filled_[0] = filled_[1] = 0;
+        rejected_ = dpf::mask_t();
+        denied_ = full_ = filled_[0] = filled_[1] = 0;
         off_ = passing_ = false;
         regroup();
     }

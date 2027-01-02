@@ -6,7 +6,7 @@ namespace {
 using namespace session_test;
 
 const std::vector<uint8_t> bad(denied, denied + sizeof denied);
-const unsigned soot = dpf::bit(dpf::soot);
+    const dpf::mask_t soot = dpf::bit(dpf::soot);
 
 // the control unit's positive reply to a wake step: the timers of a session, or two bytes of data
 std::vector<uint8_t> answer(unsigned did) {
@@ -82,7 +82,7 @@ void testAgain() {
     Table table = diesel();
     Session s(table);
     Samples out;
-    const unsigned two = dpf::bit(dpf::soot) | dpf::bit(dpf::ash);
+    const dpf::mask_t two = dpf::bit(dpf::soot) | dpf::bit(dpf::ash);
     assert(read(s, out, bad, 1000, two) && read(s, out, bad, 2000, two));
     for (long long time = 3000; time < 2000 + kAgainMs; time += 1000)
         assert(read(s, out, reply(table.at[dpf::ash], 46), time, two) && !s.event().wake && s.event().id == 0x44BD);
@@ -125,7 +125,7 @@ void testLeave() {
     Samples out;
     refuse(s, out, 1000);
     assert(s.queue(soot, 4000) && s.begin(soot, 4000) && s.spec().did == kExtended);
-    s.restrictTo(0);
+    s.restrictTo(dpf::mask_t());
     const std::vector<uint8_t> first = answer(kExtended);
     s.receive(&first[0], first.size(), 4030);
     s.sent(true, 4035);

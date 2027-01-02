@@ -9,8 +9,15 @@
 namespace dpf_page {
 enum Stage2State { stage2_neutral, stage2_good, stage2_warn, stage2_bad };
 struct Stage2Cell { unsigned slot, count; };
-static const Stage2Cell stage2_cells[6] = {{soot_cells, 2}, {ash_cells, 2}, {since_km_cells, 4},
-                                           {filter_cells, 3}, {pressure_cells, 3}, {interval_cells, 4}};
+static const Stage2Cell stage2_cells[stage2_screens][6] = {
+    {{soot_cells, 2}, {ash_cells, 2}, {since_km_cells, 4}, {filter_cells, 3}, {pressure_cells, 3},
+     {interval_cells, 4}},
+    {{soot_cells, 3}, {ash_cells, 3}, {since_km_cells, 4}, {filter_cells, 3}, {pressure_cells, 3},
+     {interval_cells, 4}},
+    {{soot_cells, 3}, {ash_cells, 3}, {since_km_cells, 4}, {filter_cells, 3}, {pressure_cells, 3},
+     {interval_cells, 4}},
+    {{soot_cells, 3}, {ash_cells, 3}, {since_km_cells, 4}, {filter_cells, 3}, {pressure_cells, 3},
+     {interval_cells, 4}}};
 
 inline int stage2_abs(int value) { return value < 0 ? -value : value; }
 inline Number stage2_number(int value, unsigned decimals) {
@@ -36,8 +43,37 @@ inline unsigned stage2_point(Stage2State state) {
            state == stage2_bad ? unsigned(stage2_bad_points) : unsigned(points);
 }
 
+// the two wide cards hold their three cells as model 40, 39 and 41; the last is the decimal cell
+inline void stage2_wide(unsigned* ids, const Number& n, bool valid, Stage2State state) {
+    const unsigned base = stage2_base(state);
+    for (unsigned i = 0; i < 3; ++i) ids[i] = base + 11;
+    if (!valid) { ids[2] = base + 10; return; }
+    int value = n.value;
+    if (!n.decimals) {
+        if (value > 999) value = 999;
+        if (value < -99) value = -99;
+        const int magnitude = stage2_abs(value);
+        ids[2] = base + magnitude % 10;
+        ids[0] = magnitude >= 10 ? base + (magnitude / 10) % 10 : base + 11;
+        ids[1] = magnitude >= 100 ? base + (magnitude / 100) % 10 : base + 11;
+        if (value < 0) ids[magnitude < 10 ? 0 : 1] = base + 10;
+        return;
+    }
+    if (value > 999) value = 999;
+    if (value < -99) value = -99;
+    const int magnitude = stage2_abs(value), integer = magnitude / 10;
+    ids[2] = base + 12 + magnitude % 10;
+    ids[0] = base + integer % 10;
+    ids[1] = integer >= 10 ? base + (integer / 10) % 10 : base + 11;
+    if (value < 0) ids[1] = base + 10;
+}
+
 // every Stage 2 cell is a whole model of up to four digits with a decimal point
 inline void stage2_digits(unsigned* ids, const Stage2Cell& c, const Number& n, bool valid, Stage2State state) {
+    if ((c.slot == soot_cells || c.slot == ash_cells) && c.count == 3) {
+        stage2_wide(ids, n, valid, state);
+        return;
+    }
     const unsigned base = stage2_base(state), point = stage2_point(state);
     for (unsigned i = 0; i < c.count; ++i) ids[i] = base + 11;
     if (!valid) { ids[0] = base + 10; return; }
@@ -59,57 +95,16 @@ inline void stage2_digits(unsigned* ids, const Stage2Cell& c, const Number& n, b
     }
 }
 
-inline void stage2_show(unsigned* ids, unsigned index, const Number& n, bool valid, Stage2State state) {
-    const Stage2Cell& c = stage2_cells[index];
+inline void stage2_show(unsigned* ids, unsigned screen, unsigned index, const Number& n, bool valid,
+                        Stage2State state) {
+    const Stage2Cell& c = stage2_cells[screen][index];
     stage2_digits(ids + c.slot - backdrop, c, n, valid, state);
 }
-
-// pressure turbo (bar, gauge), lambda under load, maximum cylinder correction
-inline void stage2_fuel(unsigned* ids, const Values& v) {
-    const int ambient = v.has(dpf::ambient) ? v.value(dpf::ambient) : int(standard_hpa);
-    const bool hasBoost = v.has(dpf::boost), hasTarget = v.has(dpf::boost_target);
-    int boost = hasBoost ? (v.value(dpf::boost) - ambient + 5) / 10 : 0;
-    int target = hasTarget ? (v.value(dpf::boost_target) - ambient + 5) / 10 : 0;
-    if (boost < 0) boost = 0;
-    if (target < 0) target = 0;
-    Stage2State state = hasBoost && hasTarget ? stage2_level(stage2_abs(boost - target), 10, 25) : stage2_neutral;
-    stage2_show(ids, 3, stage2_number(boost, 2), hasBoost, state);
-
-    const bool hasLambda = v.has(dpf::lambda);
-    state = hasBoost && boost >= 50 && hasLambda ? stage2_band(v.value(dpf::lambda), 78, 88, 72, 95) : stage2_neutral;
-    stage2_show(ids, 4, stage2_number(v.value(dpf::lambda), 2), hasLambda, state);
-
-    int worst = 0;
-    bool hasCorrection = false;
-    for (unsigned i = 0; i < 6; ++i) {
-        const unsigned metric = dpf::corr_1 + i;
-        if (!v.has(metric)) continue;
-        hasCorrection = true;
-        const int magnitude = stage2_abs(v.value(metric));
-        if (magnitude > worst) worst = magnitude;
-    }
-    state = hasCorrection ? stage2_level(worst, 250, 400) : stage2_neutral;
-    stage2_show(ids, 2, stage2_number(worst, 2), hasCorrection, state);
+inline void stage2_metric(unsigned* ids, unsigned screen, unsigned index, const Values& v, unsigned metric,
+                          unsigned decimals, Stage2State state) {
+    const bool valid = v.has(metric);
+    stage2_show(ids, screen, index, stage2_number(v.value(metric), decimals), valid, valid ? state : stage2_neutral);
 }
 
-// air and oil temperatures, rail pressure against its target
-inline void stage2_engine(unsigned* ids, const Values& v) {
-    const bool hasIntake = v.has(dpf::intake_temp);
-    Stage2State state = hasIntake ? (v.value(dpf::intake_temp) <= 50 ? stage2_good :
-                                     v.value(dpf::intake_temp) <= 65 ? stage2_warn : stage2_bad) : stage2_neutral;
-    stage2_show(ids, 0, stage2_number(v.value(dpf::intake_temp), 0), hasIntake, state);
-    const bool hasOil = v.has(dpf::oil_temp);
-    state = hasOil ? stage2_band(v.value(dpf::oil_temp), 80, 125, 60, 140) : stage2_neutral;
-    stage2_show(ids, 1, stage2_number(v.value(dpf::oil_temp), 0), hasOil, state);
-    const bool hasRail = v.has(dpf::rail), hasRailTarget = v.has(dpf::rail_target) && v.value(dpf::rail_target) > 0;
-    state = hasRail && hasRailTarget ? stage2_level(stage2_abs(v.value(dpf::rail) - v.value(dpf::rail_target)), 15, 30)
-                                    : stage2_neutral;
-    stage2_show(ids, 5, stage2_number(v.value(dpf::rail), 0), hasRail, state);
-}
-
-inline void stage2_values(unsigned* ids, const Values& v) {
-    stage2_fuel(ids, v);
-    stage2_engine(ids, v);
-}
 }
 #endif

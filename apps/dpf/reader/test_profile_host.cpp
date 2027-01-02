@@ -57,6 +57,10 @@ int main(int argc, char** argv) {
     assert(shipped.at[dpf::corr_1].did == 0x4A30 && shipped.at[dpf::corr_6].did == 0x4A35);
     assert(shipped.at[dpf::corr_1].is_signed && shipped.at[dpf::corr_2].is_signed);
     assert(shipped.at[dpf::alternator].did == 0x4604 && shipped.at[dpf::alternator].is_signed);
+    assert(shipped.at[dpf::lambda_target].did == 0x5816 && shipped.at[dpf::lambda_target].mul == 0.024414);
+    assert(shipped.at[dpf::low_fuel].did == 0x58F3 && shipped.at[dpf::low_fuel].mul == 0.1);
+    assert(shipped.at[dpf::ignition].did == 0x59FA && shipped.at[dpf::ignition].is_signed);
+    assert(shipped.at[dpf::speed].did == 0x4AB1 && shipped.at[dpf::speed].mul == 0.0078125);
     assert(!shipped.at[dpf::soot].did && !shipped.at[dpf::regen_status].did);
     testAlternates();
     puts("DPF dids.cfg matches the built-in table");

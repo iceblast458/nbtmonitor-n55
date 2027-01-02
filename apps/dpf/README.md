@@ -34,27 +34,65 @@ available temperatures reach their targets. These are indicative thresholds insp
 estimated and no extra value is requested. When one temperature is missing, the other alone decides and the missing
 figure is shown as `--`.
 
-### Stage 2 checks
+### Stage 2 and Stage 2+ checks
 
-The eighth toolbar button opens a Stage 2 summary built only from values the reader already asks for; it adds no DID.
+The eighth toolbar button opens four colour-coded screens. Pressing the same button again moves to the next screen and
+returns to the first after screen 4; leaving the page and coming back also starts at screen 1. Only the readings of the
+active screen are requested from the control unit.
+
+| Screen | Values |
+|---|---|
+| 1. Synthèse | intake air, engine oil and worst cylinder roughness on the left; boost, lambda and rail pressure on the right |
+| 2. Carburant et allumage | low fuel pressure, fuel temperature, target lambda, ignition angle, lambda correction and lambda adaptation |
+| 3. Températures et pression | gearbox oil, coolant, battery voltage, charge air, battery temperature and oil pressure |
+| 4. Contexte moteur | speed, outside temperature, engine speed, oil level, air mass and fuel flow |
+
 Each value is green when in range, amber near the limit, red outside, and white (`--`) while missing or not applicable.
-These thresholds are indicative starting points, not a tuner's specification or BMW limits; a Stage 2 map and its
-acceptable ranges vary with fuel, hardware and tuning.
+Targets and context values are white: they are references, not pass/fail readings. These thresholds are indicative
+starting points, not a tuner's specification or BMW limits; a Stage 2 map and its acceptable ranges vary with fuel,
+hardware and tuning.
 
-| Check | Green | Amber | Red |
+| Screen / check | Green | Amber | Red |
 |---|---|---|---|
-| Intake air temperature | ≤ 50 °C | 51–65 °C | > 65 °C |
-| Engine oil temperature | 80–125 °C | 60–79 or 126–140 °C | < 60 or > 140 °C |
-| Worst cylinder roughness, absolute | ≤ 2.50 1/s² | 2.51–4.00 1/s² | > 4.00 1/s² |
-| Gauge boost vs target (relative to ambient) | within ±0.10 bar | within ±0.25 bar | beyond ±0.25 bar |
-| Lambda, only while gauge boost ≥ 0.50 bar | 0.78–0.88 | 0.72–0.77 or 0.89–0.95 | outside 0.72–0.95 |
-| Rail pressure vs target, when target > 0 | within ±15 bar | within ±30 bar | beyond ±30 bar |
+| 1. Intake air temperature | ≤ 50 °C | 51–65 °C | > 65 °C |
+| 1. Engine oil temperature | 80–125 °C | 60–79 or 126–140 °C | < 60 or > 140 °C |
+| 1. Worst cylinder roughness, absolute | ≤ 2.50 1/s² | 2.51–4.00 1/s² | > 4.00 1/s² |
+| 1. Gauge boost vs target | within ±0.10 bar | within ±0.25 bar | beyond ±0.25 bar |
+| 1. Lambda vs target, only while gauge boost ≥ 0.50 bar | within ±0.03 | within ±0.07 | beyond ±0.07 |
+| 1. Rail pressure vs target, when target > 0 | within ±15 bar | within ±30 bar | beyond ±30 bar |
+| 2. Low fuel pressure | ≥ 4.00 bar | 3.50–3.99 bar | < 3.50 bar |
+| 2. Fuel temperature | ≤ 55 °C | 56–70 °C | > 70 °C |
+| 2. Lambda correction, absolute | ≤ 5 % | 6–10 % | > 10 % |
+| 2. Lambda adaptation, absolute | ≤ 5 % | 6–10 % | > 10 % |
+| 3. Gearbox oil temperature | 40–110 °C | < 40 or 111–120 °C | > 120 °C |
+| 3. Coolant temperature | 75–110 °C | < 75 or 111–117 °C | > 117 °C |
+| 3. Battery voltage | 13.0–14.8 V | 12.0–12.9 or 14.9–15.5 V | < 12.0 or > 15.5 V |
+| 3. Charge air temperature | ≤ 60 °C | 61–65 °C | > 65 °C |
+| 3. Battery temperature | 0–50 °C | −10 to −1 or 51–60 °C | < −10 or > 60 °C |
+| 3. Oil pressure vs target, when target > 0 | within ±0.25 bar | within ±0.50 bar | beyond ±0.50 bar |
 
-The boost value and its target are shown relative to ambient pressure, in bar. If the rail target is absent or zero the
-rail value is white rather than judged. Lambda is white at idle and cruise because a stoichiometric reading is normal
-off load. The six slots show intake air, engine oil and maximum cylinder roughness on the left, boost, lambda and rail
-pressure on the right. Colours are a reading aid only; check the live values and your tuner's targets before driving
-hard.
+The boost value and its target are shown relative to ambient pressure, in bar. Lambda is compared with DID `5816`;
+it stays white at idle and cruise because a stoichiometric reading is normal off load. If the rail target is absent or
+zero, the rail value is white rather than judged. The oil pressure follows the same rule for its target. Low fuel is
+displayed to 0.1 bar, while its colour uses the 0.01 bar reading.
+
+`Correction lambda` (`5806`) and `Adaptation lambda` (`5807`) are the DME's lambda control and adaptation factors,
+shown as a percentage around 1.00. They are useful trend indicators, not the generic OBD STFT/LTFT parameters. The
+per-cylinder ignition retard and the ethanol content are not exposed by a simple `22` DID in this MEVD172Y profile, so
+they are neither displayed nor invented. Colours are a reading aid only; check the live values and your tuner's targets
+before driving hard.
+
+The [browser simulator](../../docs/stage2-simulator.html) reproduces the four screens and all these checks without a
+car. Its source is [stage2-simulator.js](../../docs/stage2-simulator.js), and the [simulator guide](../../docs/SIMULATEUR-STAGE2PLUS.md)
+lists the scenarios and URL parameters. Before putting a new build in the car, the host tests and the panel test are:
+
+```sh
+tools/test/run_host_tests.sh
+python3 -I apps/dpf/panel/test_panel.py
+node tools/test/stage2_simulator.js
+```
+
+The car installation remains the final check; the simulator does not replace it.
 
 The **Welcome** and **Gearbox** pages are inherited from upstream NBTmonitor. Welcome uses CDS for lights, indicators,
 doors, bonnet and trunk, the tyre-pressure unit (address 0x20, blocks `DCD5`–`DCD8`) for tyres, and the FRM (0x72,
@@ -95,6 +133,7 @@ rest on 28 December 2026; the scales have not yet been compared value by value a
 | Engine | Coolant temperature | 4300 | 1 | raw × 0.75 − 48 °C |
 | Engine | Fuel temperature | 4AD5 | 1 | raw × 0.75 − 48 °C |
 | Engine | Engine speed | 4807 | 2 | raw × 0.25 rpm |
+| Engine | Vehicle speed | 4AB1 | 2 | raw × 0.0078125 km/h |
 | Engine | Oil pressure / target | 4436 / 5862 | 2 | raw × 0.01 bar |
 | Engine | Oil level | 4409 | 1 | raw × 0.29296875 mm |
 | Engine | Oil temperature | 4402 | 2 | raw × 0.75 − 48 °C |
@@ -109,6 +148,10 @@ rest on 28 December 2026; the scales have not yet been compared value by value a
 | Injection | Rail pressure | 58EF | 2 | raw × 0.005 bar |
 | Injection | Rail pressure target | 4AC4 | 2 | raw × 0.005 bar |
 | Injection | Lambda | 5889 | 2 | raw × 0.024414 → hundredths (1.00 = 100) |
+| Injection | Lambda target | 5816 | 2 | raw × 0.024414 → hundredths (1.00 = 100) |
+| Injection | Lambda correction / adaptation | 5806 / 5807 | 2 | raw × 100 / 32768 − 100 → whole percent |
+| Injection | Low fuel pressure | 58F3 | 2 | raw × 0.1 kPa → hundredths of a bar |
+| Injection | Ignition angle | 59FA | 1 signed | raw × 0.75 → whole degrees |
 | Injection | Fuel temperature | 4AD5 | 1 | same reading as Engine |
 | Injection | Cylinder 1–6 roughness | 4A30–4A35 | 2 signed | raw × 0.631593 → hundredths of 1/s² |
 | Battery | Voltage | 586A | 2 | raw × 0.0025 + 60 → tenths of a V |

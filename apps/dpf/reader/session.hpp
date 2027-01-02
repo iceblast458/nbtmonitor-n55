@@ -60,7 +60,7 @@ public:
 
     // a clearing goes on when the page is left
     void restrictTo(dpf::mask_t mask) {
-        const dpf::mask_t own = (unlocking_ ? dpf::value_metrics : 0) |
+        const dpf::mask_t own = (unlocking_ ? dpf::value_metrics : dpf::mask_t()) |
                                 (listing_ ? dpf::value_metrics : dpf::bit(metric_));
         if (clearing_ || (waking_ || surveying_ ? mask != 0 : (mask & own) != 0)) return;
         if (queued()) phase_ = kReady;
@@ -112,7 +112,7 @@ private:
     }
     void again() {
         choice_.retry(refused_);
-        refused_ = 0;
+        refused_ = dpf::mask_t();
         pause_ms_ = again_ms_ = 0;
         if (list_.shaken()) list_.reset();
     }

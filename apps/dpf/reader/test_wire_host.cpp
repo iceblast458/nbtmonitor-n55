@@ -119,11 +119,16 @@ void testRecords() {
     for (unsigned i = 0; i < sizeof bad / sizeof *bad; ++i) assert(!dpf::parse_record(bad[i], back));
     uint64_t ms;
     dpf::mask_t mask;
-    assert(dpf::parse_demand("D1 1500 32767\n", ms, mask) && ms == 1500 && mask == 32767);
+    assert(dpf::parse_demand("D1 1500 32767\n", ms, mask) && ms == 1500 && mask == dpf::mask_t(32767));
     assert(dpf::parse_demand("D1 5 9223372036854775808\n", ms, mask) && mask == dpf::bit(dpf::fault_count));
-    assert(dpf::parse_demand("D1 5 18446744073709551615\n", ms, mask) && mask == dpf::all_metrics);
+    assert(dpf::parse_demand("D1 5 18446744073709551615 63\n", ms, mask) && mask == dpf::all_metrics);
+    assert(dpf::parse_demand("D1 5 18446744073709551615\n", ms, mask) &&
+           mask == dpf::mask_t(~uint64_t(0)));
+    char demand[96];
+    assert(dpf::format_demand(demand, sizeof demand, 5, dpf::all_metrics) > 0);
+    assert(dpf::parse_demand(demand, ms, mask) && ms == 5 && mask == dpf::all_metrics);
     const char* worse[] = {"D1 0 1\n", "D1 5 0\n", "D1 5 18446744073709551616\n", "D1 5 1", "D1 5 01\n",
-                           "D1 5 1\n ", "S2 5 1\n"};
+                           "D1 5 1\n ", "S2 5 1\n", "D1 5 1 0 0\n", "D1 5 1 01\n", "D1 5 1 x\n"};
     for (unsigned i = 0; i < sizeof worse / sizeof *worse; ++i) assert(!dpf::parse_demand(worse[i], ms, mask));
 }
 }

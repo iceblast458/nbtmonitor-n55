@@ -4,7 +4,7 @@
 #define APPS_DPF_PAGE_MODELS_HPP
 #include "apps/dpf/page/pages.hpp"
 #include "apps/dpf/page/scene.hpp"
-#include "apps/dpf/page/stage2.hpp"
+#include "apps/dpf/page/stage2_extra.hpp"
 #include "platform/sport-page/images.hpp"
 
 namespace dpf_page {
@@ -36,16 +36,17 @@ struct Models : sport_page::ImageSet<backdrop, last_slot> {
     }
 
     // the welcome page, the fault codes, the four pages with cards and the gearbox, whose figures are texts
-    void otherPage(const Values& v, unsigned page, const Scene& scene) {
+    void otherPage(const Values& v, unsigned page, const Scene& scene, unsigned screen) {
         if (page == welcome_page) {
             welcome_images(ids, v, scene);
         } else if (page == faults_page) {
             at(backdrop) = faults_backdrop;
             at(split_backdrop) = faults_split;
         } else if (page == stage2_page) {
-            at(backdrop) = stage2_backdrop;
-            at(split_backdrop) = stage2_split;
-            stage2_values(ids, v);
+            at(backdrop) = stage2_backdrops + 2 * screen;
+            at(split_backdrop) = stage2_backdrops + 2 * screen + 1;
+            if (screen == stage2_main) stage2_values(ids, v);
+            else stage2_extra_values(ids, v, screen);
         } else {
             at(backdrop) = page_backdrops + 2 * (page - engine_page);
             at(split_backdrop) = page_backdrops + 2 * (page - engine_page) + 1;
@@ -54,11 +55,11 @@ struct Models : sport_page::ImageSet<backdrop, last_slot> {
         }
     }
 
-    Models(const Values& v, unsigned page, unsigned beat = 0, const Scene& scene = Scene()) {
+    Models(const Values& v, unsigned page, unsigned beat = 0, const Scene& scene = Scene(), unsigned screen = 0) {
         nothingExtra();
         at(moving) = motion(v, page, beat);
         hideCards();
-        otherPage(v, page, scene);
+        otherPage(v, page, scene, screen);
         if (scene.dialog != no_dialog) at(picture) = dialogs + scene.dialog - 1;  // over the fault table
     }
 };

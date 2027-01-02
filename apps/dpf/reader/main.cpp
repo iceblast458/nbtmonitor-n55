@@ -46,7 +46,7 @@ Status run(Transport& tunnel, const Table& table) {
     Diagnostics diagnostics;
     bool started = false, active = false, shown = false;
     unsigned invalid = 0;
-    dpf::mask_t asked = 0;
+    dpf::mask_t asked;
     while (!stopping) {
         const long long now_ms = nowMs();
         dpf::mask_t mask;
@@ -57,7 +57,8 @@ Status run(Transport& tunnel, const Table& table) {
         const bool want = mask != 0;
         if (want && mask != asked) {
             asked = mask;
-            fprintf(stderr, "nbt_dpf page asks mask=%llX\n", asked);
+        fprintf(stderr, "nbt_dpf page asks mask=%016llX%016llX\n", (unsigned long long)asked.high,
+                (unsigned long long)asked.low);
         }
         if (want) {
             wanted_ms = now_ms;

@@ -23,6 +23,16 @@ static void others() {
     assert(!strcmp(bmw::labels[dpf_page::clutch_texts], "    --"));
     open(dpf_page::stage2_page);
     assert(shows(dpf_page::stage2_backdrop, "Stage 2"));
+    for (unsigned screen = 1; screen < dpf_page::stage2_screens; ++screen) {
+        open(dpf_page::stage2_page);
+        assert(bmw::models[dpf_page::backdrop] == dpf_page::stage2_backdrops + 2 * screen);
+        assert(shows(dpf_page::stage2_backdrops + 2 * screen, "Stage 2"));
+    }
+    open(dpf_page::stage2_page);
+    assert(shows(dpf_page::stage2_backdrop, "Stage 2"));
+    open(dpf_page::battery_page);
+    open(dpf_page::stage2_page);
+    assert(shows(dpf_page::stage2_backdrop, "Stage 2"));
 }
 
 // the button of the fault codes turns into the bin; without a list the bin asks nothing and turns back

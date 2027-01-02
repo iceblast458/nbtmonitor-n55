@@ -8,7 +8,7 @@ namespace dpf_reader {
 // the values asked next in turn: those read one by one and, for the whole list, the first of its values
 inline dpf::mask_t Session::round(dpf::mask_t asked) {
     const dpf::mask_t taken = list_.takes(*table_, asked);
-    return (asked & ~refused_ & ~taken) | (taken & (~taken + 1));
+    return (asked & ~refused_ & ~taken) | dpf::lowest(taken);
 }
 
 // the list's requests follow each other closely, so the values move with the engine

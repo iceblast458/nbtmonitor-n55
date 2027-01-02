@@ -19,7 +19,8 @@ static void record(Values& values, const char* scene) {
         144, 143, 6, 18, 32, -3, 82,                        // battery
         24, 24, 26, 24,                                     // tyres
         30, 168, 40, -17, 114, 75, 83, 44, 36, 21,          // gearbox: fill pressures, rapid fill times
-        58, 0, 4};                                          // gearbox oil, cabin light, fault codes
+        58, 0, 4,                                           // gearbox oil, cabin light, fault codes
+        80, 4, -2, 385, 18, 112};                           // Stage 2+ targets, trims, low fuel, ignition, speed
     if (!strcmp(scene, "low")) figures[dpf::tyre_rl] = 19;
     dpf::Sample samples[dpf::metric_count];
     for (unsigned i = 0; i < dpf::metric_count; ++i) {
@@ -38,9 +39,11 @@ static void record(Values& values, const char* scene) {
 
 static unsigned page_of(const char* scene) {
     static const char* const names[] = {"engine", "turbo", "injection", "battery", "faults", "clear",
-                                        "clearing", "gearbox", "stage2"};
+                                        "clearing", "gearbox", "stage2", "stage2-fuel", "stage2-thermal",
+                                        "stage2-context"};
     static const unsigned pages[] = {engine_page, turbo_page, injection_page, battery_page, faults_page,
-                                     faults_page, faults_page, gearbox_page, stage2_page};
+                                     faults_page, faults_page, gearbox_page, stage2_page, stage2_page, stage2_page,
+                                     stage2_page};
     for (unsigned i = 0; i < sizeof pages / sizeof *pages; ++i)
         if (!strcmp(scene, names[i])) return pages[i];
     return welcome_page;
@@ -72,7 +75,10 @@ int main(int argc, char** argv) {
     shown.dialog = !strcmp(scene, "clear") ? confirm_clear : !strcmp(scene, "clearing") ? clearing_codes :
                    no_dialog;
     const unsigned page = page_of(scene), beat = argc > 2 ? atoi(argv[2]) : 0;
-    const Models models(values, page, beat, shown);
+    const unsigned screen = !strcmp(scene, "stage2-fuel") ? stage2_fuel :
+                            !strcmp(scene, "stage2-thermal") ? stage2_thermal :
+                            !strcmp(scene, "stage2-context") ? stage2_context : stage2_main;
+    const Models models(values, page, beat, shown, screen);
     for (unsigned model = backdrop; model <= last_slot; ++model) printf("%u %u\n", model, models.ids[model - backdrop]);
     Texts texts;
     if (strcmp(scene, "blank")) texts.compose(page, shown, example(), 0, values);

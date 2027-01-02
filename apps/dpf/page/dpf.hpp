@@ -12,7 +12,7 @@
 namespace sport_page {
 class Dpf : public Screen {
 public:
-    Dpf() : page_(dpf_page::welcome_page), beat_(0), rows_(0), since_ms_(0), now_ms_(0), shown_ms_(0),
+    Dpf() : page_(dpf_page::welcome_page), beat_(0), rows_(0), stage2_(0), since_ms_(0), now_ms_(0), shown_ms_(0),
             values_(), last_(), faults_(), last_faults_(), car_(), actions_(), texts_() {}
     unsigned first() const { return dpf_page::Models::start; }
     unsigned count() const { return dpf_page::Models::size; }
@@ -36,6 +36,7 @@ public:
     // the page stays the one picked last
     void enter() {
         rows_ = 0;
+        stage2_ = 0;
         since_ms_ = shown_ms_ = 0;
         values_ = dpf_page::Values();
         faults_ = dpf::Faults();
@@ -47,19 +48,21 @@ public:
     void pick(unsigned page) {
         if (page == page_) {
             if (page == dpf_page::faults_page) faultsAgain();
+            if (page == dpf_page::stage2_page) stage2_ = (stage2_ + 1) % dpf_page::stage2_screens;
             return;
         }
         rows_ = 0;
         actions_.cancel();
         shown_ms_ = 0;
         page_ = page;
+        if (page == dpf_page::stage2_page) stage2_ = 0;
     }
     void expire(uint64_t ms) {
         if (!since_ms_) since_ms_ = ms;
         if (!shown_ms_) shown_ms_ = ms;
         now_ms_ = ms;
         values_.read(ms);
-        values_.demand(ms, page_);
+        values_.demand(ms, page_, stage2_);
         if (page_ == dpf_page::faults_page) faults_ = dpf_page::read_faults(since_ms_, ms);
         if (actions_.renew(faults_, last_faults_)) rows_ = 0;  // none is cleared that was not shown
         if (faults_.stamp_ms) last_faults_ = faults_;
@@ -70,7 +73,7 @@ public:
         const dpf_page::Scene scene = this->scene();
         dpf_page::Values shown = values_;
         shown.recall(last_, now_ms_, shown_ms_);
-        copy(dpf_page::Models(shown, page_, ++beat_, scene), ids);
+        copy(dpf_page::Models(shown, page_, ++beat_, scene, stage2_), ids);
         texts_.compose(page_, scene, listed(), rows_, shown);
     }
     // the backdrop and the large pictures, so that a page picked is there before its figures
@@ -115,7 +118,7 @@ private:
         scene.dialog = actions_.dialog();
         return scene;
     }
-    unsigned page_, beat_, rows_;
+    unsigned page_, beat_, rows_, stage2_;
     uint64_t since_ms_, now_ms_, shown_ms_;  // shown_ms_: when this page came up, 0 until the first look after it
     dpf_page::Values values_;
     dpf::Sample last_[dpf::metric_count];  // the last reading of each value, kept from one visit to the next

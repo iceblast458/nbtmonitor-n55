@@ -10,6 +10,7 @@
 namespace dpf_page {
 enum Page { welcome_page, engine_page, turbo_page, injection_page, battery_page, gearbox_page, faults_page,
             stage2_page, page_count };
+enum Stage2Screen { stage2_main, stage2_fuel, stage2_thermal, stage2_context, stage2_screens };
 // hold_ms: how long a page goes on showing an earlier reading while no newer one comes
 enum { max_age_ms = 8000, hold_ms = 60000 };
 
@@ -20,14 +21,23 @@ inline const char* title(unsigned page) {
 }
 
 // only the values of the page shown are asked for, so each comes back soon
-inline dpf::mask_t wanted_metrics(unsigned page) {
+inline dpf::mask_t wanted_metrics(unsigned page, unsigned section = 0) {
     using namespace dpf;
     if (page == welcome_page) return tyre_metrics | bit(cabin_light);
     if (page == faults_page) return bit(fault_count);
-    if (page == stage2_page)
+    if (page == stage2_page) {
+        if (section == stage2_fuel)
+            return bit(low_fuel) | bit(fuel_temp) | bit(lambda_target) | bit(ignition) |
+                   bit(lambda_correction) | bit(lambda_adaptation);
+        if (section == stage2_thermal)
+            return bit(gearbox_oil) | bit(coolant) | bit(voltage) | bit(charge_temp) | bit(battery_temp) |
+                   bit(oil_pressure) | bit(oil_target);
+        if (section == stage2_context)
+            return bit(speed) | bit(outside_temp) | bit(rpm) | bit(oil_level) | bit(air_mass) | bit(fuel_flow);
         return bit(boost) | bit(boost_target) | bit(ambient) | bit(rail) | bit(rail_target) | bit(lambda) |
-               bit(intake_temp) | bit(oil_temp) | bit(corr_1) | bit(corr_2) | bit(corr_3) | bit(corr_4) |
-               bit(corr_5) | bit(corr_6);
+               bit(lambda_target) | bit(intake_temp) | bit(oil_temp) | bit(corr_1) | bit(corr_2) | bit(corr_3) |
+               bit(corr_4) | bit(corr_5) | bit(corr_6);
+    }
     if (page == gearbox_page) return gearbox_metrics;
     if (page == engine_page)
         return bit(rpm) | bit(coolant) | bit(fuel_temp) | bit(oil_pressure) | bit(oil_target) | bit(oil_level) |
@@ -41,7 +51,7 @@ inline dpf::mask_t wanted_metrics(unsigned page) {
     if (page == battery_page)
         return bit(voltage) | bit(voltage_dde) | bit(current) | bit(battery_temp) | bit(alternator) |
                bit(outside_temp) | bit(battery_soc);
-    return 0;
+    return dpf::mask_t();
 }
 
 class Values {
@@ -84,8 +94,11 @@ public:
 
     // the reader works while this line is fresh and reads the metrics in its mask
     void demand(uint64_t ms, unsigned page, const char* path = RAM3_DPF_DEMAND) const {
-        char line[80], temporary[96];
-        const int size = dpf::format_demand(line, sizeof line, ms, wanted_metrics(page));
+        demand(ms, page, 0, path);
+    }
+    void demand(uint64_t ms, unsigned page, unsigned section, const char* path = RAM3_DPF_DEMAND) const {
+        char line[96], temporary[96];
+        const int size = dpf::format_demand(line, sizeof line, ms, wanted_metrics(page, section));
         if (size <= 0 || snprintf(temporary, sizeof temporary, "%s.new", path) >= int(sizeof temporary)) return;
         const int fd = open(temporary, O_WRONLY | O_CREAT | O_TRUNC, 0644);
         if (fd < 0) return;

@@ -76,7 +76,7 @@ static void recalls() {
 
 static void demands() {
     const char* path = "dpf-test-demand";
-    char line[64];
+    char line[96];
     unlink(path);
     const dpf::mask_t welcome = wanted_metrics(welcome_page);
     assert(welcome == (dpf::tyre_metrics | dpf::bit(dpf::cabin_light)));
@@ -95,6 +95,7 @@ static void demands() {
         assert(!(wanted_metrics(page) & dpf::dpf_metrics));
         every |= wanted_metrics(page);
     }
+    for (unsigned screen = 0; screen < stage2_screens; ++screen) every |= wanted_metrics(stage2_page, screen);
     assert(every == (dpf::all_metrics & ~dpf::dpf_metrics));
     unlink(path);  // Windows rename does not replace an existing file as POSIX rename does
     Values().demand(5200, battery_page, path);
@@ -102,6 +103,12 @@ static void demands() {
     assert(file && fgets(line, sizeof line, file));
     fclose(file);
     assert(dpf::parse_demand(line, ms, mask) && mask == wanted_metrics(battery_page));
+    unlink(path);
+    Values().demand(5400, stage2_page, stage2_context, path);
+    file = fopen(path, "r");
+    assert(file && fgets(line, sizeof line, file));
+    fclose(file);
+    assert(dpf::parse_demand(line, ms, mask) && mask == wanted_metrics(stage2_page, stage2_context));
     unlink(path);
 }
 

@@ -16,6 +16,8 @@ left in the car.
 > its scales have not been compared value by value with ISTA; read [Verification status](apps/dpf/README.md#verification-status)
 > and the [validation report](docs/VALIDATION-N55-2026-12-28.md) before using it. The later additions of gearbox oil
 > temperature and confirmed fault clearing are covered by host and layout tests, but have not yet been tried on a car.
+> The four-screen Stage 2+ monitor is covered by host, panel and simulator checks; it has not yet been tried on a car
+> in this form.
 
 ![Injection page](docs/images/screens/injection.png)
 
@@ -33,10 +35,20 @@ fault-code page can clear all stored codes in the DME only after an explicit mul
 | **Battery** | state of charge, voltage, current, battery and outside temperature, alternator current |
 | **Gearbox** | clutch A to E fill pressures and rapid fill times, plus gearbox oil temperature from the EGS |
 | **Fault codes** | the engine control unit's stored codes, five at a time, with a concise French short text and status; optional confirmed clearing |
-| **Stage 2** | six colour-coded checks from existing values: boost vs target, rail vs target, lambda under load, intake air, oil temperature and worst cylinder correction |
+| **Stage 2** | four colour-coded screens: synthesis, fuel and ignition, temperatures and pressure, then engine context |
 
 The **DPF** and **Statistics** pages of the diesel app are gone, because an N55 has no particulate filter. The toolbar
-therefore has seven buttons. Pressing **Fault codes** again shows the next five codes and wraps around.
+therefore has eight buttons. Pressing **Fault codes** again shows the next five codes and wraps around; pressing
+**Stage 2** again cycles through its four screens.
+
+### Stage 2+ without the car
+
+Open the [interactive simulator](docs/stage2-simulator.html) directly in a browser: no installation and no car needed.
+It shows the same four screens, lets every value and target be changed with sliders, includes missing-sensor
+checkboxes and has six ready-made scenarios. The vehicle display and the browser simulator both show only `22`-DID
+readings from the MEVD172Y engine unit.
+
+![Stage 2+ simulator](docs/images/stage2-simulator.png)
 
 | Engine | Turbo |
 |---|---|

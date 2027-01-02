@@ -2,6 +2,7 @@
 // the engine readings and the two lines the page and its diagnostic program exchange in RAM
 #ifndef APPS_DPF_RECORD_HPP
 #define APPS_DPF_RECORD_HPP
+#include "apps/dpf/mask.hpp"
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -20,28 +21,28 @@ enum Metric {
     tyre_fl, tyre_fr, tyre_rl, tyre_rr,  // tyres in tenths of a bar
     // the gearbox's adaptation of clutches A to E: fill pressures in mbar, then rapid fill times in ms
     fill_a, fill_b, fill_c, fill_d, fill_e, rapid_a, rapid_b, rapid_c, rapid_d, rapid_e,
-    gearbox_oil, cabin_light, fault_count, metric_count,
+    gearbox_oil, cabin_light, fault_count,
+    // Stage 2+ readings: lambda target, correction and adaptation factors, low fuel pressure, ignition and speed
+    lambda_target, lambda_correction, lambda_adaptation, low_fuel, ignition, speed, metric_count,
     metric_engine = rpm, metric_other = tyre_fl
 };
-typedef unsigned long long mask_t;  // one bit for each metric
-inline mask_t bit(unsigned metric) { return mask_t(1) << metric; }
-const mask_t all_metrics = (mask_t(1) << (metric_count - 1)) * 2 - 1;
-const mask_t dpf_metrics = (mask_t(1) << metric_engine) - 1;
+inline mask_t bit(unsigned metric) {
+    return metric < 64 ? mask_t(uint64_t(1) << metric, 0) : mask_t(0, uint64_t(1) << (metric - 64));
+}
+const mask_t all_metrics = mask_t(~uint64_t(0), (uint64_t(1) << (metric_count - 64)) - 1);
+const mask_t dpf_metrics = mask_t((uint64_t(1) << metric_engine) - 1);
 // the single values of the engine control unit, without the tyre pressures and the fault codes
-const mask_t value_metrics = (mask_t(1) << metric_other) - 1;
-const mask_t tyre_metrics = mask_t(15) << tyre_fl;
-const mask_t clutch_metrics = mask_t(1023) << fill_a;
+const mask_t value_metrics = mask_t((uint64_t(1) << metric_other) - 1);
+const mask_t tyre_metrics = shift(mask_t(15), tyre_fl);
+const mask_t clutch_metrics = shift(mask_t(1023), fill_a);
 const mask_t gearbox_metrics = clutch_metrics | bit(gearbox_oil);
 // the values an F10 B47 refused until its extended session had been asked for: they alone decide whether to ask
 // for it, since another value of the filter may answer without it
-const mask_t locked_metrics = (mask_t(1) << soot) | (mask_t(1) << ash) | (mask_t(1) << since_km) |
-                              (mask_t(1) << filter_temp) | (mask_t(1) << pressure_diff) |
-                              (mask_t(1) << interval_km) | (mask_t(1) << regen_count) |
-                              (mask_t(1) << interrupted) | (mask_t(1) << since_hours);
+const mask_t locked_metrics = bit(soot) | bit(ash) | bit(since_km) | bit(filter_temp) | bit(pressure_diff) |
+                              bit(interval_km) | bit(regen_count) | bit(interrupted) | bit(since_hours);
 // the readings of the filter's monitor page: until one of them answers, the engine is asked for nothing else
-const mask_t monitor_metrics = (mask_t(1) << soot) | (mask_t(1) << ash) | (mask_t(1) << since_km) |
-                               (mask_t(1) << filter_temp) | (mask_t(1) << pressure_diff) |
-                               (mask_t(1) << interval_km);
+const mask_t monitor_metrics = bit(soot) | bit(ash) | bit(since_km) | bit(filter_temp) | bit(pressure_diff) |
+                               bit(interval_km);
 
 struct Sample {
     uint64_t stamp_ms;  // zero when missing
@@ -115,17 +116,26 @@ inline bool parse_record(const char* line, Sample* out) {
 
 // the page asks for the metrics in the mask and repeats the line while it needs them
 inline int format_demand(char* line, size_t size, uint64_t ms, mask_t mask) {
-    return snprintf(line, size, "D1 %llu %llu\n", (unsigned long long)ms, mask);
+    if (mask.high)
+        return snprintf(line, size, "D1 %llu %llu %llu\n", (unsigned long long)ms,
+                        (unsigned long long)mask.low, (unsigned long long)mask.high);
+    return snprintf(line, size, "D1 %llu %llu\n", (unsigned long long)ms, (unsigned long long)mask.low);
 }
 
 inline bool parse_demand(const char* line, uint64_t& ms, mask_t& mask) {
-    unsigned long long stamp, bits;
+    unsigned long long stamp, low, high = 0;
     if (!line || strncmp(line, "D1", 2)) return false;
     const char* p = line + 2;
     if (!detail::space(p) || !detail::unsigned_number(p, stamp) || !stamp || !detail::space(p) ||
-        !detail::unsigned_number(p, bits) || bits < 1 || *p++ != '\n' || *p) return false;
+        !detail::unsigned_number(p, low)) return false;
+    if (*p == ' ') {
+        ++p;
+        if (!detail::unsigned_number(p, high)) return false;
+    }
+    if (!low && !high) return false;
+    if (*p++ != '\n' || *p) return false;
     ms = (uint64_t)stamp;
-    mask = mask_t(bits);
+    mask = mask_t((uint64_t)low, (uint64_t)high);
     return true;
 }
 }

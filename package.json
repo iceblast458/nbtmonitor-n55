@@ -10,6 +10,7 @@
   "scripts": {
     "start": "electron .",
     "test": "node --test \"installer/tests/*.test.js\"",
+    "test:simulator": "node tools/test/stage2_simulator.js",
     "dist": "electron-builder --win portable"
   },
   "dependencies": {

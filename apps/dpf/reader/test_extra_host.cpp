@@ -89,7 +89,7 @@ void testClear() {
     assert(ask.size() == 13 && ask[6] == 0x12 && ask[8] == 4 && ask[9] == 0x14 && ask[12] == 0xFF);
     assert(s.begin(codes, 1200));
     const std::vector<uint8_t> done = wrap(kClearFaults, std::vector<uint8_t>(1, 0x54));
-    s.restrictTo(0);  // leaving the page does not stop it
+    s.restrictTo(dpf::mask_t());  // leaving the page does not stop it
     s.receive(&done[0], done.size(), 1230);
     s.sent(true, 1240);
     assert(s.take(out, 1250) && !s.event().error && !out.faults.stamp_ms && !out.at[dpf::fault_count].stamp_ms);

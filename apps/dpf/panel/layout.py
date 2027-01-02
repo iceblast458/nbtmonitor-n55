@@ -104,7 +104,7 @@ class Panel(SportPanel):
         self.pad(55530, parts.points(*GLYPHS["big"], stroke=2), (0, 0, *BIG_SIZE), FIGURE_AT)
         self.add(55600, parts.correction_marks())
         self.add(55610, parts.corrections())
-        self.add(55840, [stage2_art.backdrop(False), stage2_art.backdrop(True)])
+        self.add(55840, stage2_art.backdrops())
         for base, color in ((55860, stage2_art.GREEN), (55900, stage2_art.AMBER), (55940, stage2_art.RED)):
             self.add(base, parts.digits(*GLYPHS["monitor"], color=color))
             self.add(base + 23, parts.points(*GLYPHS["monitor"], color=color))

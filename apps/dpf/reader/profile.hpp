@@ -59,7 +59,7 @@ inline bool parse_fields(char** fields, unsigned count, Spec& spec) {
     return true;
 }
 
-inline bool parse_line(char* line, Table& table, unsigned& seen) {
+inline bool parse_line(char* line, Table& table, dpf::mask_t& seen) {
     char* fields[7];
     unsigned count = 0;
     if (char* comment = strchr(line, '#')) *comment = 0;
@@ -82,7 +82,7 @@ inline bool load_table(const char* path, Table& table) {
     FILE* file = fopen(path, "r");
     if (!file) return errno == ENOENT;
     Table parsed;
-    unsigned seen = 0;
+    dpf::mask_t seen;
     char line[160];
     bool ok = true;
     while (ok && fgets(line, sizeof line, file)) ok = strchr(line, '\n') && parse_line(line, parsed, seen);

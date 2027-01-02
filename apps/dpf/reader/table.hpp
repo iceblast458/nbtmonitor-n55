@@ -9,7 +9,8 @@ namespace dpf_reader {
 // tyre, lamp, clutch and list replies have widths of their own to mark them, the other widths are 1, 2 and 4
 enum { kTyreBytes = 10, kLampBytes = 9, kClutchBytes = 11, kListBytes = 12 };
 // clutches B to E come in the reply for clutch A, so they are not asked for
-const dpf::mask_t kFollowers = (dpf::mask_t(15) << dpf::fill_b) | (dpf::mask_t(15) << dpf::rapid_b);
+const dpf::mask_t kFollowers = dpf::shift(dpf::mask_t(15), dpf::fill_b) |
+                               dpf::shift(dpf::mask_t(15), dpf::rapid_b);
 struct Spec {
     const char* name;
     unsigned did, width;  // a did of zero is not read
@@ -106,7 +107,15 @@ struct Table {
             // the light and footwell unit: whether the front interior light is on
             {"cabin_light", body(0xD57C), kLampBytes, false, 1, 0, 0, 1, {0, 0}},
             // service 19: the value is the number of codes
-            {"faults", kReadFaults, 0, false, 1, 0, 0, 10000, {0, 0}}
+            {"faults", kReadFaults, 0, false, 1, 0, 0, 10000, {0, 0}},
+            // Stage 2+: target lambda, lambda control and adaptation in percent, low fuel in hundredths of a bar,
+            // ignition in degrees and speed in km/h
+            {"lambda_target", 0x5816, 2, false, 0.024414, 0, 0, 300, {0, 0}},
+            {"lambda_correction", 0x5806, 2, false, 0.30517578125, -100, -100, 100, {0, 0}},
+            {"lambda_adaptation", 0x5807, 2, false, 0.30517578125, -100, -100, 100, {0, 0}},
+            {"low_fuel", 0x58F3, 2, false, 0.1, 0, 0, 1200, {0, 0}},
+            {"ignition", 0x59FA, 1, true, 0.75, 0, -100, 100, {0, 0}},
+            {"speed", 0x4AB1, 2, false, 0.0078125, 0, 0, 400, {0, 0}}
         };
         for (unsigned i = 0; i < dpf::metric_count; ++i) at[i] = defaults[i];
     }
@@ -120,7 +129,7 @@ struct Table {
     }
 
     dpf::mask_t readable() const {
-        dpf::mask_t mask = 0;
+    dpf::mask_t mask;
         for (unsigned i = 0; i < dpf::metric_count; ++i)
             if (at[i].did) mask |= dpf::bit(i);
         return mask;

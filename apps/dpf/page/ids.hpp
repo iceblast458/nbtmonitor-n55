@@ -33,7 +33,7 @@ enum Image {
     corr_values = 55610,     // -4.00 to 4.00 hundredths of 1/s² in steps of 0.05
     car_parts = 55800,       // the badge and what opens on the car, each on the model of the wheel next to it
     dialogs = 55830,         // ask to clear, clearing
-    stage2_backdrop = 55840, stage2_split = 55841,
+    stage2_backdrops = 55840, stage2_backdrop = stage2_backdrops, stage2_split = stage2_backdrops + 1,
     stage2_good_digits = 55860, stage2_good_points = 55883,   // green, orange and red digits and points
     stage2_warn_digits = 55900, stage2_warn_points = 55923,
     stage2_bad_digits = 55940, stage2_bad_points = 55963,
