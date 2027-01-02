@@ -11,14 +11,14 @@ static unsigned id(const unsigned* ids, unsigned slot) { return ids[slot - backd
 // the figures of the design pictures, one for each metric of the reader
 static Values design() {
     const int figures[dpf::metric_count] = {
-        284, 7, 143, 245, 6, 521, 8, 0, 90, 154, 141, 284, 0, 0, 231, 0,
+        284, 7, 143, 245, 6, 521, 8, 0, 90, 141, 284, 0, 0, 231, 0,
         1850, 88, 41, 32, 31, 42, 92,                       // engine
         2453, 2503, 112, 318, 24, 38, 1003,                 // turbo
         184, 42, 942, 950, 100, 35, -80, 12, 33, -150, 280, // injection
         144, 143, 6, 18, 32, -3, 82,                        // battery
         24, 24, 26, 24,                                     // tyres
         30, 168, 40, -17, 114, 75, 83, 44, 36, 21,          // gearbox
-        0, 4};                                              // cabin light, fault codes
+        58, 0, 4};                                          // gearbox oil, cabin light, fault codes
     dpf::Sample samples[dpf::metric_count];
     for (unsigned i = 0; i < dpf::metric_count; ++i) {
         samples[i].stamp_ms = 2000;
