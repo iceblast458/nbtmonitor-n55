@@ -25,6 +25,12 @@ public:
         dialog_ = no_dialog;
         pressed_ = armed_ = false;
     }
+    // other codes than those on screen: the bin and the question were for the old ones
+    bool renew(const dpf::Faults& list, const dpf::Faults& before) {
+        if (!list.stamp_ms || same_codes(list, before)) return false;
+        if (dialog_ != clearing_codes) cancel();
+        return true;
+    }
 
     // a press made since the last call takes effect, and a dialog lapses when its time or its purpose is over
     void step(uint64_t ms, const dpf::Faults& faults, const char* request = RAM3_DPF_CLEAR) {
@@ -39,8 +45,8 @@ public:
             show(clearing_codes, ms + clearing_ms);
             armed_ = false;
         } else if (dialog_ == no_dialog) {
-            if (faults.stamp_ms && faults.count) show(confirm_clear, ms + confirm_ms);
-            else armed_ = false;  // nothing to clear
+            if (faults.complete() && faults.count) show(confirm_clear, ms + confirm_ms);
+            else armed_ = false;  // nothing to clear, or more than the page can show
         }
     }
 

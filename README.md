@@ -60,8 +60,10 @@ therefore has seven buttons. Pressing **Fault codes** again shows the next five 
   press the Fault codes button again: it becomes a bin. Press it to arm, press again to show the French confirmation,
   then press again after two seconds to send UDS `14 FF FF FF` once to the engine control unit. The reader removes the
   one-shot request, clears, then reads the list again. A fault still present returns. This clears the DME only; it is
-  not a repair and the service is not yet validated on the car. 1378 MEVD172Y `FORTTEXTE` entries have French short
-  texts in the [review report](docs/review/revue-libelles-defauts-n55.html).
+  not a repair and the service is not yet validated on the car. The list must be complete and unchanged while the
+  question is open, and the reader saves it on the flash before sending the request; otherwise nothing is cleared.
+  1378 MEVD172Y `FORTTEXTE` entries have French short texts in the
+  [review report](docs/review/revue-libelles-defauts-n55.html).
 - **Host tests and previews** cover the new six-cylinder page, the 64-bit demand mask, the gearbox oil-temperature
   label, the fault-clear dialog and presses, and the
   generated images. `tools/check/check_rules.py` reports no problems.

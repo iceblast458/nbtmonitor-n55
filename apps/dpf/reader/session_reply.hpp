@@ -135,6 +135,7 @@ inline bool Session::take(Samples& out, long long now_ms) {
         // the fault codes and the gearbox's adaptation change slowly: they wait before they are asked again
         const bool clutches = metric_ == dpf::rapid_a && out.at[dpf::fill_a].stamp_ms;
         if (metric_ == dpf::fault_count || clutches) slow_ms_ = now_ms + kFaultsMs;
+        if (clutches || metric_ == dpf::gearbox_oil) oil_due_ = clutches;
     }
     if (!step && !extra && !lamp_.done(metric_, now_ms) && !retry_) metric_ = (metric_ + 1) % dpf::metric_count;
     if (!extra) retry_ = false;

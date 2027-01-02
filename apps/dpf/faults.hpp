@@ -5,7 +5,7 @@
 #include "apps/dpf/record.hpp"
 
 namespace dpf {
-enum { max_faults = 40, faults_bytes = 640 };
+enum { max_faults = 100, faults_bytes = 1200 };
 enum { fault_failed_now = 0x01, fault_confirmed = 0x08 };  // bits of a code's status byte
 
 struct Faults {
@@ -15,6 +15,7 @@ struct Faults {
 
     Faults() : stamp_ms(0), count(0), code() {}
     unsigned listed() const { return count < unsigned(max_faults) ? count : unsigned(max_faults); }
+    bool complete() const { return stamp_ms && count <= unsigned(max_faults); }  // every code is in the list
 };
 
 // "F1 <ms> <count>" and one number per listed code

@@ -29,14 +29,16 @@ public:
     }
     // the session with the unit changed or a request got no usable answer: what the unit holds is not known
     void lost() { holds_[0] = holds_[1] = -1; }
-    // after the extended session was asked for, everything is tried again
+    // whether a refusal may pass: the lists were given up, or a value was not refused as one the unit does not have
+    bool shaken() const { return off_ || passing_; }
+    // after the extended session was asked for or a refusal that may pass, everything is tried again
     void reset() {
-        rejected_ = 0;
         suspect_ = dpf::metric_count;
+        for (unsigned i = 0; i < dpf::metric_count; ++i) tried_[i] = 0;
         cap_ = kPerList;
         lists_ = kLists;
-        denied_ = full_ = filled_[0] = filled_[1] = 0;
-        off_ = false;
+        rejected_ = denied_ = full_ = filled_[0] = filled_[1] = 0;
+        off_ = passing_ = false;
         regroup();
     }
 
@@ -45,11 +47,10 @@ public:
         Spec out = table.at[fill ? next() : unsigned(dpf::rpm)];
         out.spare[0] = out.spare[1] = 0;
         if (fill) {
-            out.did |= (unsigned(kAdd) + slot()) << 16;
+            out.did = table.at[next()].choice(tried_[next()]) | (unsigned(kAdd) + slot()) << 16;
         } else {
-            const bool read = reading();
-            out.did = unsigned(read ? kListId : kEmptyList) + slot();
-            out.width = read ? unsigned(kListBytes) : 0;
+            out.did = unsigned(reading() ? kListId : kEmptyList) + slot();
+            out.width = reading() ? unsigned(kListBytes) : 0;
         }
         return out;
     }
@@ -69,9 +70,10 @@ public:
     }
 
     // the unit said no
-    void refused(unsigned nrc) {
+    void refused(const Table& table, unsigned nrc) {
         const bool service = nrc == 0x11 || nrc == 0x12 || nrc == 0x7F;
         const bool fill = holds_[slot()] == int(group_) && !reading();
+        passing_ = passing_ || (!service && nrc != 0x31);
         if (slot() && (service || !fill || !filled_[slot()])) {
             lists_ = 1;  // there is no second list: the first one is filled again for every set of five
         } else if (reading()) {
@@ -84,7 +86,8 @@ public:
             suspect_ = next();  // full, or a value it does not have: it is asked as a first one next
             full_ = filled_[slot()];
         } else {
-            rejected_ |= dpf::bit(next());
+            if (more(table, next())) ++tried_[next()];
+            else rejected_ |= dpf::bit(next());
             suspect_ = dpf::metric_count;
         }
         regroup();
@@ -118,6 +121,8 @@ public:
     }
 
 private:
+    // a further identifier for the list; the charge has none: its other reply is a block
+    bool more(const Table& t, unsigned m) const { return m != dpf::battery_soc && tried_[m] + 1 < t.at[m].choices(); }
     unsigned slot() const { return group_ % lists_; }
     unsigned groups() const { return count_ ? (count_ + cap_ - 1) / cap_ : 1; }
     unsigned size() const { return count_ - group_ * cap_ < cap_ ? count_ - group_ * cap_ : cap_; }
@@ -136,8 +141,9 @@ private:
 
     dpf::mask_t asked_, rejected_;
     unsigned group_, count_, suspect_, cap_, lists_, full_, denied_, filled_[kLists], order_[dpf::metric_count];
+    unsigned tried_[dpf::metric_count];  // the identifiers of a value that a list refused
     int holds_[kLists];  // the set of values each list was emptied for, -1 when that is not known
-    bool off_;
+    bool off_, passing_;
 };
 }
 #endif

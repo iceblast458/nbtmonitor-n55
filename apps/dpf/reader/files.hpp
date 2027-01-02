@@ -2,6 +2,7 @@
 // monotonic timestamps, the reader lock, the page's demand and the record the reader publishes
 #ifndef APPS_DPF_READER_FILES_HPP
 #define APPS_DPF_READER_FILES_HPP
+#include "apps/dpf/home.h"
 #include "apps/dpf/ram_files.h"
 #include "apps/dpf/reader/session.hpp"
 #include <errno.h>
@@ -93,6 +94,18 @@ inline bool replace(const char* path, const char* temporary, const char* line, i
     if (fd < 0) return false;
     const bool written = write(fd, line, size) == size;
     return close(fd) == 0 && written && rename(temporary, path) == 0;
+}
+
+// the codes about to be cleared, on the flash first: without all of them nothing is cleared
+inline bool keepFaults(const dpf::Faults& faults, const char* path = DPF_CLEARED) {
+    char list[dpf::faults_bytes], temporary[96];
+    if (!faults.complete() || !faults.count) return false;
+    if (snprintf(temporary, sizeof temporary, "%s.tmp", path) >= int(sizeof temporary)) return false;
+    if (!replace(path, temporary, list, dpf::format_faults(list, sizeof list, faults))) return false;
+    const int fd = open(path, O_WRONLY);
+    const bool kept = fd >= 0 && fsync(fd) == 0;
+    if (fd >= 0) close(fd);
+    return kept;
 }
 
 inline bool publish(const Samples& samples) {

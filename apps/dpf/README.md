@@ -51,6 +51,9 @@ Reading is passive. Clearing is an explicit, guarded write: after the last code 
 press arms it, another shows the confirmation, and a further deliberate press after a two-second guard writes one
 `C1` request to `/fs/ram3/dpf-clear`. The reader consumes it once and sends UDS `14 FF FF FF` to the DME only, then
 reads the codes again. A fault still present returns. Nothing is cleared automatically and live data is never written.
+The full list (at most 100 codes) must fit and stay unchanged while the question is open; otherwise the bin or question
+is dropped. Before sending, the reader writes that list to `cleared-faults` on the flash and syncs it; if this copy
+cannot be kept, no clearing is sent. The installer removes this runtime file at uninstall.
 
 ## Values and their sources
 

@@ -23,6 +23,14 @@ inline dpf::Faults read_faults(uint64_t since_ms, uint64_t ms, const char* path 
     return list;
 }
 
+// whether two lists hold the same codes; the status of a code may change between two reads
+inline bool same_codes(const dpf::Faults& a, const dpf::Faults& b) {
+    if (a.count != b.count) return false;
+    for (unsigned i = 0; i < a.listed(); ++i)
+        if (a.code[i] >> 8 != b.code[i] >> 8) return false;
+    return true;
+}
+
 // the reader takes this line away and clears the codes once
 inline void write_clear(uint64_t ms, const char* path = RAM3_DPF_CLEAR) {
     char line[32], temporary[96];

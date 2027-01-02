@@ -61,6 +61,27 @@ void testScales() {
     const std::vector<uint8_t> volts = reply(table.at[dpf::voltage], 33600);
     assert(decode(table.at[dpf::voltage], &volts[0], volts.size(), out) == kValue && out.value == 144);
 }
+
+// the gearbox page: the clutches' pause leaves the oil temperature its read instead of starving it
+void testGearPause() {
+    Table table = diesel();
+    Session s(table);
+    Samples out;
+    const dpf::mask_t page = dpf::gearbox_metrics;
+    unsigned reads[dpf::metric_count] = {0};
+    for (long long time = 1000; time < 61000; time += 200) {
+        if (!s.queue(page, time) || !s.begin(page, time)) continue;
+        const unsigned metric = s.metric();
+        const std::vector<uint8_t> frame = reply(s.spec(), plausible(metric));
+        s.receive(&frame[0], frame.size(), time + 30);
+        s.sent(true, time + 45);
+        assert(s.take(out, time + 50));
+        ++reads[metric];
+    }
+    // the temperature once a round with the clutches, not over and over while they pause
+    assert(reads[dpf::rapid_a] > 10 && reads[dpf::gearbox_oil] + 1 >= reads[dpf::rapid_a]);
+    assert(reads[dpf::gearbox_oil] <= reads[dpf::rapid_a] + 1);
+}
 }
 
 int main() {
@@ -68,5 +89,6 @@ int main() {
     testRefusedPage();
     testNothingYet();
     testScales();
+    testGearPause();
     puts("DPF reader page value checks passed");
 }

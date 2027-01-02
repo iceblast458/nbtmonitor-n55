@@ -81,6 +81,7 @@ test('a copy cut anywhere leaves nothing that iDrive would load', async () => {
 test('a removal is finished only after a restart, and leaves nothing behind', async () => {
   const { fake, unit, payload } = await setup();
   await install(unit, payload);
+  await fs.writeFile(fake.path(at('cleared-faults')), 'the last cleared codes\n');
   assert.equal(await finishRemoval(unit), null);
   assert.equal(await askRemoval(unit), 'restart');
   assert.equal((await status(unit, payload)).state, 'removing');

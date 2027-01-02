@@ -34,6 +34,11 @@ inline int readDemand(long long now_ms, dpf::mask_t& mask, unsigned& misses) {
     return 0;
 }
 
+void clear(Transport& tunnel, const Samples& samples) {
+    if (keepFaults(samples.faults)) tunnel.clear();
+    else fprintf(stderr, "nbt_dpf clear faults not sent: no copy of the codes\n");
+}
+
 Status run(Transport& tunnel, const Table& table) {
     const long long begun_ms = nowMs();
     long long wanted_ms = begun_ms;
@@ -63,7 +68,7 @@ Status run(Transport& tunnel, const Table& table) {
             if (!clearSamples()) return kLocal;
         }
         active = want;
-        if (started && want && clearAsked(now_ms)) tunnel.clear();
+        if (started && want && clearAsked(now_ms)) clear(tunnel, samples);
         if (started) {
             Event event;
             bool updated;

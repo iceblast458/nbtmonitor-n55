@@ -9,7 +9,8 @@
 #define RAM3_DPF_LOCK "/fs/ram3/boost-and-torque-reader.lock"
 #define RAM3_DPF_PAGE_LOG "/fs/ram3/dpf-page.log"
 #define RAM3_DPF_READER_LOG "/fs/ram3/dpf-reader.log"
-#define RAM3_DPF_LOADED "/fs/ram3/dpf-loaded"
+// written while HmiMain3D loads its apps, when /fs/ram3 may not be mounted yet; /dev/shmem always is
+#define RAM3_DPF_LOADED "/dev/shmem/dpf-loaded"
 #define RAM3_DPF_SURVEYED "/fs/ram3/dpf-surveyed"
 #define RAM3_DPF_FAULTS "/fs/ram3/dpf-faults"
 #define RAM3_DPF_CLEAR "/fs/ram3/dpf-clear"

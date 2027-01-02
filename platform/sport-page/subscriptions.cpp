@@ -117,8 +117,11 @@ bool Page::receive(void* object, const bmw::BasicString<unsigned short>& value) 
     const uint64_t now = page_runtime::now_ms();
     if (!p.closing_ || route.index < builtins) p.expireGet(route.index, now);
     if (!p.closing_) p.reportGap(route, now);
-    const bool fresh = route.poll.answered();
-    const bool accept = fresh && now && p.shown_ && p.started_ && !p.closing_ && !p.failed_;
+    const bool usable = route.poll.answered() && now && !p.closing_ && !p.failed_;
+    const bool accept = usable && p.shown_ && p.started_;
+    // a value asked once is followed by its changes, so those that come with the page away are kept too
+    if (usable && !accept && route.index >= builtins && !route.feed.quiet_ms)
+        p.screen_.deliver(route.index - builtins, complete ? text : 0, now);
     if (accept && route.index >= builtins) {
         route.received_ms = now;
         p.screen_.deliver(route.index - builtins, complete ? text : 0, now);

@@ -61,6 +61,7 @@ public:
         values_.read(ms);
         values_.demand(ms, page_);
         if (page_ == dpf_page::faults_page) faults_ = dpf_page::read_faults(since_ms_, ms);
+        if (actions_.renew(faults_, last_faults_)) rows_ = 0;  // none is cleared that was not shown
         if (faults_.stamp_ms) last_faults_ = faults_;
         if (page_ == dpf_page::faults_page) actions_.step(ms, faults_);
     }
@@ -96,7 +97,7 @@ private:
             return;
         }
         rows_ = 0;
-        actions_.press();
+        if (listed().count == listed().listed()) actions_.press();  // a longer list is shown but never cleared
     }
     // the fault codes read last show while the next list is on its way; only a fresh one can be cleared
     const dpf::Faults& listed() const {

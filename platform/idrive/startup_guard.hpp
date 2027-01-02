@@ -47,6 +47,12 @@ inline bool mark(const char* directory, const char* path, const char* temporary)
     return false;
 }
 
+// for a start that never came to the app: the next one must not take it for a crash
+inline void forget(const Paths& paths) {
+    unlink(paths.attempt);
+    sync_directory(paths.directory);
+}
+
 inline bool allow(const Paths& paths, const char*& decision) {
     if (!absent(paths.usb0) || !absent(paths.usb1)) {
         decision = "skip: USB disable";
@@ -64,14 +70,17 @@ inline bool allow(const Paths& paths, const char*& decision) {
         else decision = disabled ? "skip: unproven attempt; disabled" :
                                   "skip: unproven attempt; disabled write failed";
     } else if (access(paths.armed, F_OK) != 0) decision = "skip: not armed";
-    else if (!mark(paths.directory, paths.attempt, paths.attempt_tmp)) decision = "skip: attempt write failed";
-    else {
+    else if (!mark(paths.directory, paths.attempt, paths.attempt_tmp)) {
+        decision = "skip: attempt write failed";
+        forget(paths);
+    } else {
         const int fd = open(paths.loaded, O_WRONLY | O_CREAT | O_EXCL, 0644);
         if (fd >= 0 && close(fd) == 0) {
             decision = "load: attempt recorded";
             return true;
         }
         decision = "skip: RAM mark write failed";
+        forget(paths);
     }
     return false;
 }

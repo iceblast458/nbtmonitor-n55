@@ -4,6 +4,9 @@ import xml.etree.ElementTree as ET
 
 LINES = (6, 7, 8)
 TITLE, STATE, EVENT, DISMISS, BUTTON_TEXT, BUTTON, LABELS = 9, 11, 12, 13, 14, 15, 16
+# iDrive's code for rank 3, that of its own small messages: under a call and the cameras.
+# Ranks 1 to 13 all draw over the side camera.
+PRIORITY = "16"
 
 
 # the description with the popup as bytes
@@ -25,7 +28,7 @@ def add_notice(root):
     for model in (*LINES, TITLE, BUTTON_TEXT):
         ET.SubElement(models, "raDataModel", id=str(model))
     ET.SubElement(app.find("actions"), "raAction", id=str(DISMISS))
-    ET.SubElement(app.find("events"), "popupEvent", id=str(EVENT), priority="3", target=str(STATE))
+    ET.SubElement(app.find("events"), "popupEvent", id=str(EVENT), priority=PRIORITY, target=str(STATE))
     popup = ET.SubElement(app.find("hmiStates"), "popupHmiState", id=str(STATE), textModel=str(TITLE))
     components = ET.SubElement(popup, "components")
     for label, model in enumerate(LINES, LABELS):

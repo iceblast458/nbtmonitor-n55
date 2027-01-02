@@ -5,4 +5,5 @@
 #define DPF_HOME "/var/opt/hmi/data/rw/Plugins/Dpf"
 #define DPF_PROGRAM DPF_HOME "/nbt_dpf"
 #define DPF_TABLE DPF_HOME "/dids.cfg"
+#define DPF_CLEARED DPF_HOME "/cleared-faults"  // the codes that the last clearing took away
 #endif

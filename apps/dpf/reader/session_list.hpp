@@ -19,7 +19,7 @@ inline void Session::listed(Samples& out, long long now_ms) {
     if (!skip_) errors_ = 0;
     due_ms_ = now_ms + (errors_ ? int(kBackoffMs) : int(kListGapMs)) + 1;
     if (skip_ && !strcmp(event_.error, "denied")) {
-        list_.refused(event_.nrc);
+        list_.refused(*table_, event_.nrc);
     } else if (skip_) {
         list_.lost();
     } else if (!whole) {
