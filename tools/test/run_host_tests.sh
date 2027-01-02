@@ -31,7 +31,7 @@ done
 g++ -std=c++11 $F "$DPF/reader/test_profile_host.cpp" -o test_profile_host
 echo "== test_profile_host"
 ./test_profile_host "$DPF/dids.cfg"
-for t in test_values_host test_models_host test_cards_host test_motion_host test_screens_host test_guards_host test_car_host test_page_host; do
+for t in test_values_host test_models_host test_cards_host test_motion_host test_screens_host test_guards_host test_warmup_host test_car_host test_page_host; do
     g++ -std=c++11 $F -pthread "$DPF/page/$t.cpp" -o "dpf_$t"
     run "dpf_$t"
 done

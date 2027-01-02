@@ -27,6 +27,13 @@ A value shown as `--` is missing or was refused. The last reading normally stays
 Welcome and Gearbox keep their readings as described by upstream. Correction values use green up to ±2.50 1/s² and
 amber beyond. These colours are a reading aid, not a BMW limit.
 
+The **Engine** footer shows a warm-up guide: current oil and coolant temperatures against targets of **85 °C** and
+**75 °C**. It says `Chauffe douce` while both are under 40/50 °C, `Chauffe` while warming and `Chauffe OK` once the
+available temperatures reach their targets. These are indicative thresholds inspired by the Temps idea in
+[CalgonDD's Custom ID6 Apps](https://github.com/CalgonDD/Custom-ID6-Apps), not BMW instructions; no warm-up time is
+estimated and no extra value is requested. When one temperature is missing, the other alone decides and the missing
+figure is shown as `--`.
+
 The **Welcome** and **Gearbox** pages are inherited from upstream NBTmonitor. Welcome uses CDS for lights, indicators,
 doors, bonnet and trunk, the tyre-pressure unit (address 0x20, blocks `DCD5`–`DCD8`) for tyres, and the FRM (0x72,
 `D57C`) for the interior light. Gearbox reads `413A` and `4140` from the EGS (0x18) and asks the same EGS for oil

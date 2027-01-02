@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// the words the text models show: the fault table and the gearbox's figures
+// the words the text models show: the fault table, the engine warm-up guide and the gearbox's figures
 #ifndef APPS_DPF_PAGE_TEXTS_HPP
 #define APPS_DPF_PAGE_TEXTS_HPP
 #include "apps/dpf/faults.hpp"
@@ -12,6 +12,7 @@ namespace dpf_page {
 class Texts {
 public:
     enum { count = text_end - entry_texts, bytes = 96 };
+    enum { warm_oil_temp = 85, warm_coolant_temp = 75, cold_oil_temp = 40, cold_coolant_temp = 50 };
     Texts() { clear(); }
     const char* at(unsigned i) const { return text_[i]; }
     static unsigned model(unsigned i) { return entry_texts + i; }
@@ -21,6 +22,7 @@ public:
                  const Values& values = Values()) {
         clear();
         if (page == faults_page && scene.dialog == no_dialog) rows(faults, screen);
+        if (page == engine_page) warmup(values);
         if (page == gearbox_page) clutches(values);
     }
     // the screens the fault table needs for its codes
@@ -54,6 +56,28 @@ private:
         else
             snprintf(slot(count_text), bytes, "%u codes défaut, page %u sur %u : appuyez de nouveau", faults.count,
                      first / fault_rows + 1, pages(listed));
+    }
+
+    // a warm-up guide in the engine page's free footer: target values are defaults from the Temps idea,
+    // not a BMW instruction and not a time estimate
+    void warmup(const Values& v) {
+        char oil[32], coolant[32];
+        const bool hasOil = v.has(dpf::oil_temp), hasCoolant = v.has(dpf::coolant);
+        if (!hasOil && !hasCoolant) {
+            snprintf(slot(count_text), bytes, "Chauffe : en attente de températures");
+            return;
+        }
+        if (hasOil) snprintf(oil, sizeof oil, "huile %d/%d °C", v.value(dpf::oil_temp), int(warm_oil_temp));
+        else snprintf(oil, sizeof oil, "huile --/%d °C", int(warm_oil_temp));
+        if (hasCoolant)
+            snprintf(coolant, sizeof coolant, "eau %d/%d °C", v.value(dpf::coolant), int(warm_coolant_temp));
+        else snprintf(coolant, sizeof coolant, "eau --/%d °C", int(warm_coolant_temp));
+        const bool ready = (!hasOil || v.value(dpf::oil_temp) >= warm_oil_temp) &&
+                           (!hasCoolant || v.value(dpf::coolant) >= warm_coolant_temp);
+        const bool cold = (!hasOil || v.value(dpf::oil_temp) < cold_oil_temp) &&
+                          (!hasCoolant || v.value(dpf::coolant) < cold_coolant_temp);
+        const char* state = ready ? "Chauffe OK" : cold ? "Chauffe douce" : "Chauffe";
+        snprintf(slot(count_text), bytes, "%s : %s, %s", state, oil, coolant);
     }
 
     // five fill pressures in mbar, five rapid fill times in ms and the gearbox oil temperature in degrees Celsius

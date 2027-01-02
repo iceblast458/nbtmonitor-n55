@@ -27,7 +27,7 @@ fault-code page can clear all stored codes in the DME only after an explicit mul
 | Page | What it shows |
 |---|---|
 | **Welcome** | the car from above: doors, bonnet, trunk, lights, indicators, interior light and tyre pressures |
-| **Engine** | coolant, fuel and oil temperatures, engine speed, oil pressure and its target, oil level |
+| **Engine** | coolant, fuel and oil temperatures, engine speed, oil pressure and its target, oil level, warm-up guide |
 | **Turbo** | boost pressure and its target, air mass, intake and charge air temperatures, ambient pressure |
 | **Injection** | injected quantity, fuel consumption in l/h, rail pressure, lambda, rail target, fuel temperature, and the six cylinders' roughness |
 | **Battery** | state of charge, voltage, current, battery and outside temperature, alternator current |
